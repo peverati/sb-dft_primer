@@ -1,0 +1,32 @@
+---
+title: "Stretching H₂"
+---
+
+*Last updated: 2026-12-21 19:14*
+
+Take the simplest molecule there is, H₂: two hydrogen atoms and two electrons. Pull the atoms apart, slowly, until the bond is gone. What happens to the electrons along the way?
+
+![The whole project starts from this experiment, done on a computer.](images/stretching-h2.svg){fig-alt="Two hydrogen atoms drawn three times: close together with a bond, further apart with a dashed bond, and far apart with no bond." width="85%"}
+
+## The puzzle
+
+For a system this small, a computer can find an essentially exact answer. That answer is calm: as the atoms move apart, everything changes **smoothly**.
+
+Larger molecules are too hard to solve exactly, so chemists use approximate methods. One of the oldest is **Hartree–Fock** (HF for short). Try HF on H₂ and something odd happens. Up to a certain distance, its best answer describes the two electrons in the same way. Beyond that distance, its best answer describes them differently. The change starts at one **sharp point**.
+
+When a balanced answer becomes unbalanced like this, we say that a **symmetry is broken**. It looks a little like a phase transition, such as water freezing. But this is one small molecule, and the exact answer shows no sharp point at all.
+
+## The question of the semester
+
+> **Why does H₂ break symmetry in Hartree–Fock, and does DFT do the same?**
+
+DFT means **density functional theory**. It is the approximate method that chemists use most today. Everything we do this spring is a step towards answering this one question. If you ever feel lost, come back to this page and ask: *how does today's work help with the question?*
+
+## How this site works
+
+- **Start with the [holiday guide](holiday-guide.qmd).** It is light reading for the break.
+- **The [semester roadmap](roadmap.qmd)** shows the whole journey on one page.
+- **New pages appear as we go.** You only see what you need next.
+- **Each page shows when it was last updated,** just under the title.
+
+In this first part of the project you will learn without AI tools. The holiday guide [explains why](holiday-guide.qmd#no-ai-for-this-first-part).

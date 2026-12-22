@@ -1,0 +1,30 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - index.qmd
+    - holiday-guide.qmd
+    - roadmap.qmd
+
+website:
+  title: "Stretching H₂"
+  search: false
+  navbar:
+    left:
+      - text: Home
+        href: index.qmd
+      - text: Holiday guide
+        href: holiday-guide.qmd
+      - text: Semester roadmap
+        href: roadmap.qmd
+  page-footer:
+    center: "Drafted with AI help and reviewed by your supervisor before use."
+
+lang: en-GB
+
+format:
+  html:
+    theme: cosmo
+    css: styles.css
+    toc: true
+    toc-title: On this page
