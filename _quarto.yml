@@ -9,6 +9,19 @@ project:
     - step-2-first-calculation.qmd
     - step-3-curve.qmd
     - step-4-evidence.qmd
+    - step-5-one-electron.qmd
+    - step-6-two-electrons.qmd
+    - step-7-the-loop.qmd
+    - step-8-my-hf.qmd
+    - step-9-two-orbitals.qmd
+    - step-10-is-it-stable.qmd
+    - step-11-hubbard-dimer.qmd
+    - step-12-phase-transitions.qmd
+    - step-13-landau.qmd
+    - step-14-what-is-dft.qmd
+    - step-15-functionals.qmd
+    - step-16-does-dft-break.qmd
+    - step-17-tell-the-story.qmd
   resources:
     - .nojekyll
 
@@ -59,6 +72,42 @@ website:
             href: step-3-curve.qmd
           - text: "4. Look at the evidence"
             href: step-4-evidence.qmd
+      - section: "Weeks 3–6: Open the box"
+        contents:
+          - text: "5. One electron"
+            href: step-5-one-electron.qmd
+          - text: "6. Two electrons"
+            href: step-6-two-electrons.qmd
+          - text: "7. The loop"
+            href: step-7-the-loop.qmd
+          - text: "8. My own Hartree–Fock"
+            href: step-8-my-hf.qmd
+      - section: "Weeks 7–9: Break the symmetry"
+        contents:
+          - text: "9. Two electrons, two orbitals"
+            href: step-9-two-orbitals.qmd
+          - text: "10. Is the answer stable?"
+            href: step-10-is-it-stable.qmd
+          - text: "11. Solve it by hand"
+            href: step-11-hubbard-dimer.qmd
+      - section: "Weeks 10–11: What is a phase transition?"
+        contents:
+          - text: "12. Phase transitions"
+            href: step-12-phase-transitions.qmd
+          - text: "13. One valley becomes two"
+            href: step-13-landau.qmd
+      - section: "Weeks 12–14: A first look at DFT"
+        contents:
+          - text: "14. What is DFT?"
+            href: step-14-what-is-dft.qmd
+          - text: "15. What is inside a functional?"
+            href: step-15-functionals.qmd
+          - text: "16. Does DFT break the symmetry?"
+            href: step-16-does-dft-break.qmd
+      - section: "Week 15: Tell the story"
+        contents:
+          - text: "17. Tell the story"
+            href: step-17-tell-the-story.qmd
   page-navigation: true
   page-footer:
     center: "Drafted with AI help · [Peverati research group](https://peverati.github.io)"

@@ -1,19 +1,39 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://peverati.github.io/symmetry-breaking/step-4-evidence.html</loc>
-    <lastmod>2026-12-22T01:30:30.602Z</lastmod>
+    <loc>https://peverati.github.io/symmetry-breaking/step-17-tell-the-story.html</loc>
+    <lastmod>2026-12-22T02:22:21.364Z</lastmod>
   </url>
   <url>
-    <loc>https://peverati.github.io/symmetry-breaking/step-2-first-calculation.html</loc>
+    <loc>https://peverati.github.io/symmetry-breaking/step-15-functionals.html</loc>
+    <lastmod>2026-12-22T02:22:21.344Z</lastmod>
+  </url>
+  <url>
+    <loc>https://peverati.github.io/symmetry-breaking/step-13-landau.html</loc>
+    <lastmod>2026-12-22T02:22:21.239Z</lastmod>
+  </url>
+  <url>
+    <loc>https://peverati.github.io/symmetry-breaking/step-11-hubbard-dimer.html</loc>
+    <lastmod>2026-12-22T02:22:28.706Z</lastmod>
+  </url>
+  <url>
+    <loc>https://peverati.github.io/symmetry-breaking/step-9-two-orbitals.html</loc>
+    <lastmod>2026-12-22T02:22:21.148Z</lastmod>
+  </url>
+  <url>
+    <loc>https://peverati.github.io/symmetry-breaking/step-7-the-loop.html</loc>
+    <lastmod>2026-12-22T02:22:21.018Z</lastmod>
+  </url>
+  <url>
+    <loc>https://peverati.github.io/symmetry-breaking/step-5-one-electron.html</loc>
+    <lastmod>2026-12-22T02:22:20.998Z</lastmod>
+  </url>
+  <url>
+    <loc>https://peverati.github.io/symmetry-breaking/step-3-curve.html</loc>
     <lastmod>2026-12-22T01:30:30.601Z</lastmod>
   </url>
   <url>
-    <loc>https://peverati.github.io/symmetry-breaking/roadmap.html</loc>
-    <lastmod>2026-12-22T01:30:30.601Z</lastmod>
-  </url>
-  <url>
-    <loc>https://peverati.github.io/symmetry-breaking/index.html</loc>
+    <loc>https://peverati.github.io/symmetry-breaking/step-1-setup.html</loc>
     <lastmod>2026-12-22T01:30:30.601Z</lastmod>
   </url>
   <url>
@@ -21,11 +41,43 @@
     <lastmod>2026-12-22T01:34:24.390Z</lastmod>
   </url>
   <url>
-    <loc>https://peverati.github.io/symmetry-breaking/step-1-setup.html</loc>
+    <loc>https://peverati.github.io/symmetry-breaking/index.html</loc>
+    <lastmod>2026-12-22T02:22:28.706Z</lastmod>
+  </url>
+  <url>
+    <loc>https://peverati.github.io/symmetry-breaking/roadmap.html</loc>
+    <lastmod>2026-12-22T02:22:28.706Z</lastmod>
+  </url>
+  <url>
+    <loc>https://peverati.github.io/symmetry-breaking/step-2-first-calculation.html</loc>
     <lastmod>2026-12-22T01:30:30.601Z</lastmod>
   </url>
   <url>
-    <loc>https://peverati.github.io/symmetry-breaking/step-3-curve.html</loc>
-    <lastmod>2026-12-22T01:30:30.601Z</lastmod>
+    <loc>https://peverati.github.io/symmetry-breaking/step-4-evidence.html</loc>
+    <lastmod>2026-12-22T02:22:28.706Z</lastmod>
+  </url>
+  <url>
+    <loc>https://peverati.github.io/symmetry-breaking/step-6-two-electrons.html</loc>
+    <lastmod>2026-12-22T02:22:21.008Z</lastmod>
+  </url>
+  <url>
+    <loc>https://peverati.github.io/symmetry-breaking/step-8-my-hf.html</loc>
+    <lastmod>2026-12-22T02:22:21.029Z</lastmod>
+  </url>
+  <url>
+    <loc>https://peverati.github.io/symmetry-breaking/step-10-is-it-stable.html</loc>
+    <lastmod>2026-12-22T02:22:21.130Z</lastmod>
+  </url>
+  <url>
+    <loc>https://peverati.github.io/symmetry-breaking/step-12-phase-transitions.html</loc>
+    <lastmod>2026-12-22T02:22:21.229Z</lastmod>
+  </url>
+  <url>
+    <loc>https://peverati.github.io/symmetry-breaking/step-14-what-is-dft.html</loc>
+    <lastmod>2026-12-22T02:22:21.335Z</lastmod>
+  </url>
+  <url>
+    <loc>https://peverati.github.io/symmetry-breaking/step-16-does-dft-break.html</loc>
+    <lastmod>2026-12-22T02:22:21.354Z</lastmod>
   </url>
 </urlset>

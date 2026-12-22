@@ -2,7 +2,7 @@
 title: "Step 4: Look at the evidence"
 ---
 
-*Last updated: 2026-12-21 19:34*
+*Last updated: 2026-12-21 21:22*
 
 **You are here:** weeks 1–2, step 4 of 4. The question of the semester is [why H₂ breaks symmetry in Hartree–Fock, and whether DFT does the same](index.qmd#the-question-of-the-semester). You have the curves. Now you describe them so carefully that nobody can doubt what you saw.
 
@@ -130,3 +130,5 @@ Bring your two figures, the table and the half page.
 3. What changed when you changed the basis set, and what did not?
 
 **Well done.** You have now seen, with your own program, the puzzle that this whole project is about. From week 3 we open the box and find out where it comes from. The [semester roadmap](roadmap.qmd) shows the way.
+
+Next: [one electron](step-5-one-electron.qmd).

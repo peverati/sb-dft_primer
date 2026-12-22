@@ -2,7 +2,7 @@
 title: "Semester roadmap"
 ---
 
-*Last updated: 2026-12-21 19:34*
+*Last updated: 2026-12-21 21:22*
 
 This is the whole spring on one page: about 15 weeks, at about 6 hours a week. You do not need to understand every word below yet. Each new term will be explained when we get there.
 
@@ -24,11 +24,15 @@ You learn what Hartree–Fock (HF) does inside: orbitals, determinants, and the 
 
 **At the end you can:** explain in plain words what HF does, and check your own program against PySCF.
 
+**Start here:** [step 5, one electron](step-5-one-electron.qmd).
+
 ## Weeks 7–9: Break the symmetry
 
 You let HF treat the two electrons differently and watch what happens. You learn how to test whether an answer is stable. You also solve a tiny model of H₂, the **Hubbard dimer**, with pen and paper.
 
 **At the end you can:** find the point where the symmetry breaks, both on the computer and by hand.
+
+**Start here:** [step 9, two orbitals](step-9-two-orbitals.qmd).
 
 ## Weeks 10–11: What is a phase transition?
 
@@ -36,17 +40,23 @@ You step back and learn how physicists describe sudden changes, such as a magnet
 
 **At the end you can:** say what a phase transition is, and compare it with what you saw in H₂.
 
+**Start here:** [step 12, phase transitions](step-12-phase-transitions.qmd).
+
 ## Weeks 12–14: A first look at DFT
 
 You learn what a **functional** is: the ingredient of DFT that has to be approximated. Then you stretch H₂ again with three or four different functionals.
 
 **At the end you can:** show whether DFT breaks the symmetry too, and whether the choice of functional matters.
 
+**Start here:** [step 14, what is DFT?](step-14-what-is-dft.qmd)
+
 ## Week 15: Tell the story
 
 You give a short talk and write a four-page report.
 
 **At the end you can:** answer the question of the semester in your own words, with your own figures.
+
+**Start here:** [step 17, tell the story](step-17-tell-the-story.qmd).
 
 ---
 

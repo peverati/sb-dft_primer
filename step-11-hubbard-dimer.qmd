@@ -2,7 +2,7 @@
 title: "Step 11: Solve it by hand"
 ---
 
-*Last updated: 2026-12-21 21:00*
+*Last updated: 2026-12-21 21:22*
 
 **You are here:** weeks 7–9, last of three steps. The question of the semester is [why H₂ breaks symmetry in Hartree–Fock, and whether DFT does the same](index.qmd#the-question-of-the-semester). Today you find the critical point with pen and paper, and you explain the puzzle.
 
@@ -225,4 +225,6 @@ Bring your page of algebra, the figure and your half page.
 
 **Well done.** You have answered the first half of the question of the semester: *why does H₂ break symmetry in Hartree–Fock?* You did it with your own program, and by hand.
 
-And there is a new question. A smooth change of one number ($U/t$, or the distance) leads to a sharp change in the answer. Below the point $m$ is exactly zero, and above it $m$ grows. A magnet that is slowly cooled down behaves a little like this. **Is this a phase transition?** What do *you* think? Write down one reason for and one against. That is where [the roadmap](roadmap.qmd) goes next.
+And there is a new question. A smooth change of one number ($U/t$, or the distance) leads to a sharp change in the answer. Below the point $m$ is exactly zero, and above it $m$ grows. A magnet that is slowly cooled down behaves a little like this. **Is this a phase transition?** What do *you* think? Write down one reason for and one against. Next week we start there.
+
+Next: [phase transitions](step-12-phase-transitions.qmd).
