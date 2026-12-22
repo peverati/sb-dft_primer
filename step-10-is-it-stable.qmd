@@ -1,0 +1,182 @@
+---
+title: "Step 10: Is the answer stable?"
+---
+
+*Last updated: 2026-12-21 21:00*
+
+**You are here:** weeks 7–9, second of three steps. The question of the semester is [why H₂ breaks symmetry in Hartree–Fock, and whether DFT does the same](index.qmd#the-question-of-the-semester). Today you see the exact moment when the balanced answer stops being the best one.
+
+**Time:** about 6 hours, one week. **At the end you have:** a plot in which one valley turns into two, and a precise value for the critical distance.
+
+## Why it matters
+
+In step 4 you found the critical distance with a rule of your own, such as "UHF is lower by more than some small amount". Another person with another rule gets another number. Today you find it without any such choice. And you will see *why* it is a sharp point.
+
+*Reminder: no AI in this part. The plot of part C is worth finding yourself.*
+
+## Part A: a ball and a landscape (20 minutes)
+
+In step 3 we compared Hartree–Fock with a ball that rolls downhill. The height of the landscape is the energy. The place of the ball is the choice of orbitals.
+
+![A drawing of the idea, not a calculation. The middle of each curve is the balanced answer.](images/step-10-valleys.svg){fig-alt="Three curves with a ball. At short distance there is one valley with the ball at the bottom. At the critical distance the bottom is flat. At long distance the middle has become a hill between two valleys, and the ball rolls into one of them." width="100%"}
+
+In all three pictures the ground under the middle point is level, so a ball placed exactly there does not roll. That is why the Hartree–Fock loop can stop there every time. But only on the left is the middle point really safe:
+
+- In a **valley**, a small push does nothing. The ball comes back. The answer is **stable**.
+- On a **hill**, the smallest push is enough. The ball rolls away. The answer is **unstable**.
+
+Before you go on, draw in your notebook what you expect the landscape of H₂ to look like at 1.4 bohr and at 4 bohr.
+
+## Part B: one angle (2 hours)
+
+To draw a landscape you need something to put on the horizontal axis. For H₂ in the smallest basis set, `sto-3g`, a single number is enough.
+
+This basis has one function on each atom. From these you can build only two orbitals of the molecule: the bonding one, $g$, and the antibonding one, $u$. RHF puts both electrons into $g$. Now mix in a little of $u$, with an angle $\theta$ (the Greek letter "theta"):
+
+$$\begin{aligned} \psi_\uparrow &= \cos\theta\, g + \sin\theta\, u \\ \psi_\downarrow &= \cos\theta\, g - \sin\theta\, u \end{aligned}$$
+
+- At $\theta = 0$ both electrons are in $g$. This is RHF, the balanced answer.
+- At $\theta > 0$ the $u$ part helps $g$ on one atom and cancels it on the other. The minus sign does the opposite for spin down. So the two electrons move to *different* atoms.
+- At $\theta = 45°$ the two electrons are as separate as they can be in this basis.
+- At $\theta < 0$ the two electrons have changed places.
+
+We say that we **rotate** the orbitals by the angle $\theta$. Make a new file:
+
+```{.python filename="rotate.py"}
+import matplotlib.pyplot as plt
+import numpy as np
+from my_hf import integrals, solve, uhf_energy
+from pyscf import gto, scf
+
+# copy your function make_molecule(R, basis) from step 4 here
+
+
+def energies_at(R, angles):
+    """UHF energy of H2 for each angle (in radians)."""
+    S, h, eri, e_nuc = integrals(make_molecule(R, "sto-3g"))
+    eps, C = solve(h, S)
+    g, u = C[:, 0], C[:, 1]
+    energies = []
+    for theta in angles:
+        c_up = np.cos(theta) * g + np.sin(theta) * u
+        # your turn:
+        #   1. c_down
+        #   2. the two density matrices, with np.outer
+        #   3. the energy, with your uhf_energy, and append it
+    return np.array(energies)
+```
+
+Two remarks. `np.outer(c_up, c_up)` makes the density matrix of one electron in the orbital `c_up`. And there is no loop until convergence here! With one function on each atom, the symmetry already fixes $g$ and $u$, so solving with `h` alone gives the right orbitals.
+
+**How to know it is right:** `energies_at(1.4, [0])` gives the RHF energy of your program, or of PySCF, for the basis `sto-3g`. And the angles $+0.3$ and $-0.3$ give the same energy.
+
+::: {.callout-tip collapse="true"}
+## If something goes wrong
+- **"cannot import name 'uhf_energy'":** is `rotate.py` in the same folder as `my_hf.py`?
+- **It prints lots of old results:** the lines that run in `my_hf.py` must be under `if __name__ == "__main__":`, as in step 9.
+- **$+0.3$ and $-0.3$ give different energies:** check the sign in `c_down`.
+- **The energy at 0 is wrong:** did you use `sto-3g` in both programs?
+:::
+
+## Part C: one valley becomes two (45 minutes)
+
+Now draw the landscape for four distances: 1.4, 2.0, 2.4 and 3.0 bohr. Angles from −60° to 60° are enough.
+
+```python
+degrees = np.linspace(-60, 60, 121)
+for R in [1.4, 2.0, 2.4, 3.0]:
+    energies = energies_at(R, np.radians(degrees))
+    # your line: plot (energies - energies[60]) against degrees, with a label
+
+plt.xlabel(r"$\theta/{}^\circ$")
+plt.ylabel(r"$(E - E_\mathrm{RHF})/E_\mathrm{h}$")
+```
+
+Python wants angles in radians, and people like degrees: `np.radians` translates. `energies[60]` is the energy at $\theta = 0$, so all four curves meet there at zero.
+
+Zoom in with `plt.ylim(-0.08, 0.12)`.
+
+Which curves have a valley in the middle, and which have a hill? Where are the new valleys?
+
+**How to know it is right:** the picture is the same on the left and on the right. For a distance with two valleys, print the lowest energy in your list and compare it with `uhf` from step 9, in the basis `sto-3g`. They agree to about four decimals. With smaller steps in the angle, they agree better.
+
+Stop and enjoy this figure. **It is the puzzle in one picture.** The landscape is symmetric at every distance. But when the middle is a hill, the ball must roll to one side. The *landscape* keeps the symmetry, and the *answer* breaks it.
+
+Commit.
+
+## Part D: the critical point (45 minutes)
+
+Somewhere between 2.0 and 2.4 the valley turns into a hill. At that distance the middle is exactly flat.
+
+The number that tells a valley from a hill is the **curvature**. Take the energy in the middle and at two neighbours, a small angle $d$ to each side. If the neighbours are higher, it is a valley. If they are lower, it is a hill:
+
+$$\text{curvature} = \frac{E(d) - 2E(0) + E(-d)}{d^2}$$
+
+This is the second derivative of the energy, worked out by a computer.
+
+Write a function `curvature(R)` with $d = 0.01$. You need only the three energies from `energies_at(R, [-d, 0, d])`. Then:
+
+1. Print it for $R$ from 1.4 to 3.0 in steps of 0.2.
+2. Find the two distances between which it changes sign.
+3. Go on with steps of 0.05 and then 0.01, only in that region.
+4. Plot the curvature against $R$, and draw a line at zero with `plt.axhline(0)`. The label is `r"$E''(0)/E_\mathrm{h}$"`.
+
+**How to know it is right:** the curvature is about 1.6 at 1.4 bohr. It falls smoothly, crosses zero once, and is negative at 3.0. The crossing agrees with your `sto-3g` line in the table of step 4, within the step size you used there.
+
+This distance has a name. It is the **Coulson–Fischer point**, after the two people who found it in 1949.
+
+Notice something important. The curvature goes through zero *smoothly*. No energy jumps, and nothing violent happens in the landscape. But the *best answer* changes its character at one sharp point, because a point is a valley or it is not.
+
+::: {.callout-note collapse="true"}
+## Why your loop was so slow there
+In step 9 your program needed most rounds near the critical distance. Now you know why. The ground there is almost flat, so the ball rolls very slowly.
+:::
+
+## Part E: ask PySCF (30 minutes)
+
+In a larger basis set there are many ways to change the orbitals, not only one angle. The landscape has many directions, and a hill in *any* of them is enough. PySCF can test them all at once. This is called a **stability analysis**:
+
+```python
+mf = scf.RHF(make_molecule(R, "cc-pvdz"))
+mf.kernel()
+_, _, _, stable = mf.stability(external=True, return_status=True)
+print(R, stable)
+```
+
+`external=True` means: "also try to give the two electrons different orbitals". The last of the four results is `True` when the RHF answer is stable against that.
+
+1. Use it with `sto-3g`. Does it change from `True` to `False` where your curvature crosses zero?
+2. Use it with `cc-pvdz`, first in steps of 0.1, then 0.01. Compare with your value from step 4.
+
+**How to know it is right:** `sto-3g` agrees with part D within 0.01 bohr. For `cc-pvdz` the change comes at a distance about 0.1 bohr longer.
+
+From now on, remember this habit: **after a Hartree–Fock calculation, "is it converged?" is only the first question. The second one is "is it stable?"**
+
+::: {.callout-note}
+## The symmetry dilemma
+Beyond the Coulson–Fischer point you have two Hartree–Fock answers, and each has something wrong with it.
+
+- **RHF** keeps the right symmetry, but its energy is much too high.
+- **UHF** has a much better energy, but its symmetry is wrong: one spin on each side, and a mixed spin state.
+
+You can have the good energy or the right symmetry, but not both. This is called **Löwdin's symmetry dilemma**, after the Swedish scientist Per-Olov Löwdin. It is the price of using *one* determinant.
+:::
+
+## Read (1¼ hours)
+
+**1. *Modern Quantum Chemistry*, section 3.8.7 (45 minutes).** Now you may read it. It is about stretched H₂ in a small basis set, and it uses the same angle as you did. **Look for** the figures, and for the sentence that matches your part D. **Skip** the algebra you cannot follow in 10 minutes.
+
+**2. The paper that found it first (30 minutes).** C. A. Coulson and I. Fischer, *Philosophical Magazine* **40**, 386–393 (1949), [doi.org/10.1080/14786444908521726](https://doi.org/10.1080/14786444908521726). It is in the Zotero group. **Read** only sections 1 and 2 and look at Figure 1, curve 1. They use a number $\lambda$ where you used the angle: $\lambda = 1$ is the balanced answer. **Look for** their critical distance. They wrote this long before programs like PySCF. How close is their value to yours?
+
+Make your last save point: `git add .` and then `git commit -m "One valley becomes two"`.
+
+## For the weekly meeting
+
+Bring the landscape figure and the curvature figure.
+
+1. Explain the landscape figure in one minute. What is on each axis?
+2. What is the Coulson–Fischer point? Give two ways to find it.
+3. The landscape is symmetric at every distance. So where does the broken symmetry come from?
+4. A friend says: "UHF has the lower energy, so UHF is right." What do you answer?
+
+Next: [the same story by hand](step-11-hubbard-dimer.qmd).

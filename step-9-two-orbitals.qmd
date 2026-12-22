@@ -1,0 +1,252 @@
+---
+title: "Step 9: Two electrons, two orbitals"
+---
+
+*Last updated: 2026-12-21 21:00*
+
+**You are here:** weeks 7–9, first of three steps. The question of the semester is [why H₂ breaks symmetry in Hartree–Fock, and whether DFT does the same](index.qmd#the-question-of-the-semester). Today your own program breaks the symmetry, and you look inside to see how.
+
+**Time:** about 6 hours, one week. **At the end you have:** your own UHF program, a curve that matches PySCF, and a picture of the two orbitals.
+
+## Why it matters
+
+In step 3 you gave UHF a push, and at long distances it found a lower energy. PySCF did the work, and you could only look at the result. Now you have your own Hartree–Fock program. With a few new lines it can do the same, and nothing in it is hidden from you.
+
+Remember what goes wrong in RHF. Both electrons must use the *same* orbital. When the atoms are far apart, this forces half of the answer to be "both electrons on one atom", and that costs a lot of energy. UHF removes one rule: **each electron may have its own orbital**.
+
+![In RHF the two electrons share one orbital. In UHF each has its own. The black dots are the nuclei.](images/step-9-two-orbitals.svg){fig-alt="Left, labelled RHF: one wide cloud over both nuclei, used by both spins. Right, labelled UHF: a spin-up cloud around the left nucleus and a spin-down cloud around the right nucleus, overlapping in the middle." width="100%"}
+
+*Reminder: no AI in this part. If you are stuck for 15 minutes, write down the question, take a break, and bring it to the meeting.*
+
+## Part A: from one orbital to two (2½ hours)
+
+### Tidy up first
+
+Commit `my_hf.py` as it is now, so that you can always go back.
+
+From today, other files will borrow functions from `my_hf.py`. Python runs a whole file when you borrow from it, also the lines that calculate and print. To avoid this, put those lines at the very end of the file, under this one:
+
+```python
+if __name__ == "__main__":
+    # the lines that run your calculation go here, with four spaces in front
+```
+
+It means: "do this only when I run *this* file".
+
+### What changes
+
+| | RHF | UHF |
+|:--|:--|:--|
+| Orbitals | one, used by both electrons | one for spin up, one for spin down |
+| Density matrices | `P` | `P_up` and `P_down` |
+| Fock matrices | `F` | `F_up` and `F_down` |
+| Loop | solve once per round | solve twice per round |
+
+Each electron still feels both nuclei and the average cloud of the electrons. The rule for the Fock matrix is:
+
+- **Coulomb:** from *all* electrons, so from `P_up + P_down`.
+- **Exchange:** only from electrons with *my own* spin.
+
+For the spin-up electron this gives
+
+```python
+F_up = h + coulomb(eri, P_up + P_down) - exchange(eri, P_up)
+```
+
+**Check it with pen and paper before you type.** Suppose the two electrons are the same again: `P_up = P_down = P`. Does `F_up` become your old RHF line, `h + 2*J - K`? It should. RHF is one special case of UHF.
+
+### Write the energy
+
+Your RHF energy was `np.sum(P * (h + F)) + e_nuc`. That was two electrons with the same `P` and the same `F`, so each electron gave one half of the sum. Now the two halves can be different. Add this function to `my_hf.py`, and write the missing part:
+
+```python
+def uhf_energy(h, eri, e_nuc, P_up, P_down):
+    """Energy of one spin-up and one spin-down electron."""
+    F_up = h + coulomb(eri, P_up + P_down) - exchange(eri, P_up)
+    # your turn: F_down, then return the energy
+```
+
+::: {.callout-tip collapse="true"}
+## Hint for the energy
+The spin-up half is `0.5 * np.sum(P_up * (h + F_up))`. Write the spin-down half in the same way, add the two, and do not forget `e_nuc`.
+:::
+
+### Write the loop
+
+This is your RHF loop with everything done twice. Four lines are missing.
+
+```python
+def uhf(mol, P_up, P_down, max_rounds=2000):
+    """Return the energy, the two orbitals and the number of rounds."""
+    S, h, eri, e_nuc = integrals(mol)
+    for rounds in range(1, max_rounds + 1):
+        F_up = h + coulomb(eri, P_up + P_down) - exchange(eri, P_up)
+        # your turn:
+        #   1. F_down
+        #   2. solve for spin up:   eps_up, C_up
+        #   3. solve for spin down: eps_down, C_down
+        #   4. the two new density matrices: new_up, new_down
+        change = max(abs(new_up - P_up).max(), abs(new_down - P_down).max())
+        P_up, P_down = new_up, new_down
+        if change < 1e-6:
+            break
+    if change >= 1e-6:
+        print("Not converged!")
+    energy = uhf_energy(h, eri, e_nuc, P_up, P_down)
+    return energy, C_up[:, 0], C_down[:, 0], rounds
+```
+
+(Point 4 can be one line or two.) `C_up[:, 0]` is the first column of `C_up`: the lowest orbital, the one that holds the electron.
+
+### Give it a start
+
+As in step 3, the start decides which valley you find. So you choose it. Put one electron on each atom:
+
+```python
+def pushed_start(mol):
+    """Spin up on atom 1, spin down on atom 2."""
+    n = mol.nao // 2  # number of basis functions on each atom
+    P_up = np.zeros((2 * n, 2 * n))
+    P_down = np.zeros((2 * n, 2 * n))
+    P_up[0, 0] = 1  # the first function of atom 1
+    # your line: the first function of atom 2
+    return P_up, P_down
+```
+
+Remember that the functions of atom 1 come first, and that Python counts from 0.
+
+**How to know it is right:** use the basis `cc-pvdz`, and test three cases.
+
+1. At $R = 1.4\,a_0$ with the pushed start, you get your RHF energy.
+2. At $R = 4.0\,a_0$ with the pushed start, you get the lower UHF energy that PySCF gave you in step 3, to at least six decimals.
+3. At $R = 4.0\,a_0$ with a *balanced* start, you get the RHF energy again. For a balanced start, use the same matrix twice, for example the final `P` of your RHF program.
+
+Look at case 3 for a moment. It is the surprise of step 3, now in your own program. If the two electrons start exactly the same, both get the same Fock matrix, so they stay the same for ever. Nothing in the loop can choose a side.
+
+::: {.callout-tip collapse="true"}
+## If something goes wrong
+- **Case 1 is wrong:** first test `uhf_energy(h, eri, e_nuc, P, P)` with the final `P` of your RHF program. It must give the RHF energy. If it does, the mistake is in the loop.
+- **Case 2 gives the RHF energy:** print the two starting matrices. Is the 1 of `P_down` in row and column `n`?
+- **Case 2 is far too low:** exchange must use one spin only, not the sum.
+- **"name 'C_down' is not defined":** the lines of your turn must be inside the loop.
+:::
+
+::: {.callout-note collapse="true"}
+## If your own program never worked
+That is all right, and the plan allows for it. Ask your supervisor for a working copy of the five functions of step 8. Then do this part as written: the new functions are still yours.
+:::
+
+Commit.
+
+## Part B: your own curve (45 minutes)
+
+Make a new file `my_curve.py`. Borrow your functions at the top:
+
+```python
+from my_hf import pushed_start, uhf
+```
+
+Loop over the distances of step 3, from 0.8 to 8 bohr in steps of 0.2, with the pushed start at each one. Plot your UHF energies as dots (`plt.plot(distances, my_energies, "o")`), and the PySCF curve from step 3 as a line.
+
+Keep the number of rounds in a list too, and plot it against the distance in a second figure.
+
+**How to know it is right:** the dots lie on the line. The largest difference from PySCF is smaller than 0.000001 $E_\mathrm{h}$. The whole run takes a few seconds.
+
+Now look at the second figure. **Where does the loop need most rounds?** Compare that place with the critical distance you found in step 4. Write one sentence in `notes.md`. You will understand it next week.
+
+## Part C: look at the orbitals (1¼ hours)
+
+An orbital is a list of coefficients, one for each basis function. To draw it, you need its value at points in space. PySCF can give the value of every basis function at every point. This plots both orbitals along the line through the two atoms:
+
+```{.python filename="orbitals.py"}
+import matplotlib.pyplot as plt
+import numpy as np
+from my_hf import pushed_start, uhf
+
+# set the distance R, and make the molecule mol with your own function
+
+energy, c_up, c_down, rounds = uhf(mol, *pushed_start(mol))
+
+z = np.linspace(-3, R + 3, 300)  # 300 places along the line
+points = np.zeros((300, 3))  # each place needs x, y and z
+points[:, 2] = z
+functions = mol.eval_gto("GTOval", points)  # value of each function at each place
+
+plt.plot(z, (functions @ c_up) ** 2, label="spin up")
+# your line: the same for spin down, with linestyle="--"
+
+plt.xlabel(r"$z/a_0$")
+plt.ylabel(r"$|\psi|^2/a_0^{-3}$")
+plt.legend()
+plt.savefig("orbitals.png", dpi=200)
+```
+
+The star in `*pushed_start(mol)` hands over both starting matrices, one after the other. We plot the *square* of the orbital because it tells you how likely the electron is to be found there. It also removes the sign, which has no meaning on its own.
+
+Make the picture for three distances: 1.4, 2.4 and 4.0 bohr. The nuclei are at $z = 0$ and $z = R$.
+
+Pictures are good, and a number is better. Here is one for "how much more spin up than spin down is on atom 1":
+
+```python
+S = mol.intor("int1e_ovlp")
+n = mol.nao // 2
+up_on_1 = np.sum(c_up[:n] * (S @ c_up)[:n])
+down_on_1 = np.sum(c_down[:n] * (S @ c_down)[:n])
+m = up_on_1 - down_on_1
+print(up_on_1, down_on_1, m)
+```
+
+It is the same sum as the function `share` in step 3. We call the difference $m$. You will meet it again in step 11, and in the weeks after.
+
+**How to know it is right:**
+
+- At 1.4 the two curves lie on top of each other, and $m$ is 0. (A tiny number such as `1e-05` also counts as 0.)
+- At 4.0 there are two separate peaks, one at each nucleus, and $m$ is close to 1.
+- At every distance, `down_on_1` is what `up_on_1` leaves over: the two add up to 1.
+
+What do you see at 2.4? Describe it in one sentence.
+
+**What to remember:** when the symmetry breaks, the electrons do not jump. The two orbitals start to move apart at one distance, and then move further and further.
+
+## Part D: the price (45 minutes)
+
+UHF has a lower energy. Does it also give a better answer? The second witness of step 4, $\langle S^2 \rangle$, says: not in every way.
+
+Two electrons can combine their spins in two ways:
+
+- **Singlet:** the two spins cancel perfectly. $\langle S^2 \rangle = 0$. The true ground state of H₂ is a singlet at every distance.
+- **Triplet:** the two spins add up. $\langle S^2 \rangle = 2$. This is a different state of the molecule.
+
+For one spin-up and one spin-down electron, UHF gives a simple formula:
+
+$$\langle S^2 \rangle = 1 - s^2$$
+
+Here $s$ is the **overlap** of the two orbitals: 1 if they are the same, 0 if they have nothing in common. In Python it is one line:
+
+```python
+s = c_up @ S @ c_down
+```
+
+Compute $\langle S^2 \rangle$ at every distance, and compare it with your PySCF values from step 4.
+
+**How to know it is right:** the two agree to at least four decimals.
+
+Now read the formula. In RHF $s = 1$, so $\langle S^2 \rangle = 0$: a proper singlet. When the orbitals separate, $s$ falls to 0 and $\langle S^2 \rangle$ rises to 1. A value of 1 is halfway between 0 and 2. The UHF answer has become **half singlet and half triplet**, although the true state is a pure singlet. This is called **spin contamination**: some of a wrong spin state is mixed into the answer.
+
+So UHF pays for its good energy with a wrong spin. Keep this in mind for next week.
+
+## Read (30 minutes)
+
+*Modern Quantum Chemistry*, section 3.8, the first two subsections: unrestricted Hartree–Fock and its two sets of equations. **Look for** the two Fock operators, and find your `F_up` and `F_down` in them. **Skip** any algebra you cannot follow in 10 minutes. Leave 3.8.7 for next week.
+
+Make your last save point: `git add .` and then `git commit -m "My own UHF"`.
+
+## For the weekly meeting
+
+Bring the curve, the three orbital pictures and your sentence about the rounds.
+
+1. What does UHF allow that RHF forbids? At which distances does this help, and at which does it change nothing?
+2. Why does your program stay on the RHF answer when both electrons start the same?
+3. The UHF answer at long distance has a good energy. What is wrong with it?
+
+Next: [is the answer stable?](step-10-is-it-stable.qmd)

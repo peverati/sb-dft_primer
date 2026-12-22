@@ -1,0 +1,228 @@
+---
+title: "Step 11: Solve it by hand"
+---
+
+*Last updated: 2026-12-21 21:00*
+
+**You are here:** weeks 7–9, last of three steps. The question of the semester is [why H₂ breaks symmetry in Hartree–Fock, and whether DFT does the same](index.qmd#the-question-of-the-semester). Today you find the critical point with pen and paper, and you explain the puzzle.
+
+**Time:** about 6 hours, one week. **At the end you have:** one page of algebra that is yours, one figure, and your own explanation of the puzzle.
+
+## Why it matters
+
+Your computer showed you *that* the symmetry breaks. But a computer gives numbers, not reasons. For a small enough model you can write down everything: the exact answer, RHF and UHF. Then you can point to the line where the symmetry breaks, and to the reason why the exact answer never does it.
+
+*Reminder: no AI in this part. Every line of algebra here is short. Do each one on paper, and then check it with the computer.*
+
+**How to work today:** after each result there is a *Check* in a few lines of Python. Do the paper first. Keep all the checks in one file, `dimer.py`, that starts with
+
+```python
+import numpy as np
+
+t = 1.0
+U = 4.0
+```
+
+## Part A: H₂ in miniature (30 minutes)
+
+Forget the shapes of the orbitals. Keep only two **sites**, left and right, one for each atom. An electron can be on one or the other. This model is called the **Hubbard dimer** ("dimer" means "made of two parts"). It has only two numbers:
+
+- **$t$, the hopping.** Electrons like to move between the sites, and this lowers the energy. It is what makes a chemical bond.
+- **$U$, the repulsion.** If both electrons are on the *same* site, the energy goes up by $U$. On different sites they do not feel each other.
+
+There is one spin-up and one spin-down electron, as in H₂. Each can be left or right, so there are only four arrangements:
+
+![The four arrangements. The first word is the place of the spin-up electron, the second the place of the spin-down electron.](images/step-11-arrangements.svg){fig-alt="Four drawings of two sites. One: spin up left, spin down right, no repulsion. Two: spin down left, spin up right, no repulsion. Three: both electrons left, repulsion U. Four: both electrons right, repulsion U." width="85%"}
+
+Arrangements 1 and 2 are the covalent ones of H₂, and 3 and 4 are the ionic ones.
+
+| Real H₂ | Hubbard dimer |
+|:--|:--|
+| two atoms | two sites |
+| bonding lowers the energy | hopping $t$ |
+| two electrons near one atom repel strongly | repulsion $U$ |
+| **stretching the bond** | **$U/t$ grows** |
+
+Why the last line? When you pull the atoms apart, it becomes hard to hop from one to the other, so $t$ falls towards zero. The repulsion on one atom stays. So $U/t$ plays the role of the distance: small means a normal bond, large means a stretched one.
+
+**In your notebook:** which arrangements will matter most when $U/t$ is very large? Write down your guess.
+
+## Part B: the exact answer (1½ hours)
+
+**1. The rules.** One hop moves *one* electron to the other site, and gives $-t$. Start from arrangement 1. If the spin-up electron hops, you get arrangement 4. If the spin-down electron hops, you get arrangement 3. You cannot get from 1 to 2 in one hop.
+
+Do the same for arrangements 2, 3 and 4. Then fill in the table. Its rows and columns are the four arrangements. On the diagonal is the repulsion, and elsewhere $-t$ for one hop, or 0.
+
+$$H = \begin{pmatrix} 0 & 0 & -t & -t \\ 0 & 0 & ? & ? \\ -t & ? & U & ? \\ -t & ? & ? & U \end{pmatrix}$$
+
+This table is the **Hamiltonian** of the model: it contains everything about its energy. The lowest energy is its lowest eigenvalue. This time there is no approximation.
+
+*Check.* Type your matrix and let NumPy find the eigenvalues:
+
+```python
+H = np.array([
+    [0, 0, -t, -t],
+    # your three other rows
+])
+print(np.linalg.eigvalsh(H))
+```
+
+With $t = 1$ and $U = 4$ you must get one negative number, a zero (perhaps printed as something like `1e-16`), and two positive numbers.
+
+**2. From four to two.** Left and right are equal, so the ground state must treat them equally. It uses 1 and 2 with the same weight, and 3 and 4 with the same weight:
+
+$$\begin{aligned} C &= \frac{1}{\sqrt 2}(1 + 2) \quad\text{(covalent)} \\ I &= \frac{1}{\sqrt 2}(3 + 4) \quad\text{(ionic)} \end{aligned}$$
+
+Here "1" means arrangement 1, and so on. $C$ has no repulsion, and $I$ has $U$. What connects them? There are four single hops between the pair 1, 2 and the pair 3, 4, each with $-t$. The two factors $1/\sqrt 2$ together give $1/2$. So the total is $\tfrac12 \times 4 \times (-t) = -2t$, and the small table is
+
+$$H = \begin{pmatrix} 0 & -2t \\ -2t & U \end{pmatrix}$$
+
+**3. Solve it.** The energies $E$ of a 2×2 table are found by setting this determinant to zero:
+
+$$(0 - E)(U - E) - (-2t)(-2t) = 0$$
+
+Multiply out, and you get $E^2 - UE - 4t^2 = 0$. Solve this quadratic equation yourself. Which of the two signs gives the lower energy?
+
+::: {.callout-tip collapse="true"}
+## Compare your result
+$$E_\mathrm{exact} = \frac{U}{2} - \sqrt{\frac{U^2}{4} + 4t^2}$$
+
+If you have $\sqrt{U^2 + 16t^2}/2$ instead of the root, it is the same thing. Show it.
+:::
+
+*Check.* Type your formula and compare it with the lowest eigenvalue of the big matrix. Try it for $U = 0$, 1, 4 and 10. They must agree to all digits.
+
+**4. Look at the formula.** Can the number under the square root ever be zero, if $t$ is not zero? So is there any value of $U$ where this energy could have a sudden change? Write your answer in one sentence. It is half of the solution of the puzzle.
+
+## Part C: Hartree–Fock (2 hours)
+
+In Hartree–Fock each electron has its own orbital and feels only the *average* of the other. The place of one electron does not depend on where the other one is *at this moment*. So we need only the chance that each electron is on the left:
+
+$$\begin{aligned} \text{spin up on the left:} &\quad \frac{1+m}{2} \\ \text{spin down on the left:} &\quad \frac{1-m}{2} \end{aligned}$$
+
+The number $m$ goes from −1 to 1. It is the $m$ of step 9: spin up on the left site minus spin down on the left site. At $m = 0$ both electrons are shared equally, and this is RHF. At $m = 1$ spin up is left and spin down is right.
+
+**1. The hopping energy.** An orbital with amplitude $a$ on the left and $b$ on the right has the hopping energy $-2t\,ab$. The chances are the squares: $a^2 = \frac{1+m}{2}$ and $b^2 = \frac{1-m}{2}$. Multiply them and take the root, to show that
+
+$$ab = \tfrac12\sqrt{1 - m^2}$$
+
+The spin-down electron gives the same result. So what is the hopping energy of both electrons together?
+
+**2. The repulsion.** You pay $U$ when both electrons are on the same site. In Hartree–Fock the electrons do not watch each other, so you may multiply the chances:
+
+$$\begin{aligned} \text{both left:} &\quad \frac{1+m}{2}\cdot\frac{1-m}{2} \\ \text{both right:} &\quad \frac{1-m}{2}\cdot\frac{1+m}{2} \end{aligned}$$
+
+Add the two, and multiply by $U$.
+
+**3. The whole energy.** Together you should have
+
+$$E(m) = -2t\sqrt{1-m^2} + \frac{U}{2}\left(1-m^2\right)$$
+
+Look at the two parts. The hopping is best at $m = 0$: it wants to share. The repulsion is best at $m = \pm 1$: it wants to separate. **The whole story is the fight between these two.**
+
+For RHF, put $m = 0$. What do you get?
+
+*Check.* Draw the landscape, as in step 10:
+
+```python
+m = np.linspace(-1, 1, 2001)
+
+
+def energy(m, U):
+    # your line
+
+
+for U in [0.5, 2.0, 4.0]:
+    # your lines: plot E(m) - E(0) against m, and print the m of the lowest energy
+    pass
+```
+
+`m[np.argmin(energy(m, U))]` is the $m$ of the lowest energy. If it is negative, that is the other valley: the two are equally deep. The labels are `r"$m$"` and `r"$(E(m) - E(0))/t$"`. You know this picture from last week.
+
+**4. The best $m$.** Call the root $s = \sqrt{1-m^2}$. It lies between 0 and 1. (It is the overlap $s$ of step 9: 1 if the two orbitals are the same, 0 if they have nothing in common.) Then the energy is simply
+
+$$E = -2t\,s + \frac{U}{2}s^2$$
+
+Take the derivative with respect to $s$, set it to zero, and solve for $s$. **Now be careful: $s$ cannot be larger than 1.** For which $U$ does your solution exist? And what is the best $s$ for the other values of $U$?
+
+::: {.callout-tip collapse="true"}
+## Compare your result
+The derivative is $-2t + Us$, and it is zero at $s = 2t/U$.
+
+- **If $U > 2t$**, this is smaller than 1, so it is allowed. The symmetry is broken, with $m = \pm\sqrt{1 - s^2}$.
+- **If $U < 2t$**, it would be larger than 1, which is impossible. The derivative is negative for every allowed $s$, so the energy falls until $s = 1$. That is $m = 0$: RHF is the best answer.
+
+The critical point is **$U = 2t$**. Beyond it,
+
+$$\begin{aligned} m &= \pm\sqrt{1 - \frac{4t^2}{U^2}} \\ E_\mathrm{UHF} &= -\frac{2t^2}{U} \end{aligned}$$
+
+To get the energy, put $s = 2t/U$ back into $E$.
+:::
+
+*Check.* For $U = 4$, compare your formula for $m$ with the `argmin` result. They agree to about three decimals. Why not more?
+
+**5. Valley or hill?** Close to $m = 0$ you may replace the root by something simpler: $\sqrt{1-m^2} \approx 1 - \tfrac12 m^2$. Try it with $m = 0.1$ on your calculator. Put it into $E(m)$, and collect the terms with $m^2$. You find
+
+$$E(m) \approx \left(-2t + \frac{U}{2}\right) + \left(t - \frac{U}{2}\right)m^2$$
+
+When is the number in front of $m^2$ positive (a valley), zero (flat), or negative (a hill)? This is the curvature test of step 10, done by hand.
+
+You have now found the critical point twice. Commit, and take a break.
+
+## Part D: one figure (45 minutes)
+
+Plot three energies against $U/t$, from 0 to 10: exact, RHF, and UHF. Remember that UHF equals RHF up to $U = 2t$. Below it, in a second figure, plot the best $m$ (the positive one) against $U/t$.
+
+With $t = 1$, use the labels `r"$U/t$"` and `r"$E/t$"`.
+
+::: {.callout-tip collapse="true"}
+## Hint: a formula with two cases
+`np.where(U > 2, A, B)` gives `A` where the condition is true, and `B` elsewhere. For $m$, write `np.sqrt(np.maximum(0, 1 - 4 / U**2))`, so that there is never a negative number under the root. Start $U$ at 0.01, not at 0.
+:::
+
+**How to know it is right:**
+
+- The exact energy is the lowest everywhere. At $U = 0$ all three are $-2t$.
+- RHF keeps rising. The two others go back towards 0.
+- $m$ is 0 until $U/t = 2$, and then rises steeply.
+
+Put this figure next to your H₂ curves from step 4. What is the same? What is different?
+
+## Part E: explain the puzzle (1 hour)
+
+This is the moment the last weeks were leading to. You have all the pieces. **Write half a page in `notes.md`:** *Why does Hartree–Fock have a sharp point, when the exact answer has none?* Use these words: *determinant, valley, choose, both*.
+
+Do it before you open the box. Your own version matters more than ours.
+
+::: {.callout-note collapse="true"}
+## Open this after you have written your half page
+
+**The exact answer uses arrangements 1 and 2 together.** Even when $U$ is very large, the ground state is $C = \frac{1}{\sqrt 2}(1 + 2)$: "spin up left and spin down right" *and* "spin up right and spin down left", with equal weight. The electrons avoid each other, and no side is preferred. When $U/t$ grows, the ionic part fades away little by little. There is no point where anything must be decided.
+
+**Hartree–Fock is allowed only one determinant.** One orbital for each electron, and that is all. No single determinant can be $C$. So it has two choices, and both are bad:
+
+- **Share** ($m = 0$). Each electron is on both sites, but then all four arrangements have the same weight, 1/4. Half of the time both electrons sit on the same site, and you pay $U$.
+- **Separate** ($m \neq 0$). The electrons avoid each other, but the determinant must pick a side: more of arrangement 1, or more of arrangement 2.
+
+When $U$ is small, sharing is cheaper. When $U$ is large, separating is cheaper. The change happens at the point where the middle of the landscape turns from a valley into a hill.
+
+**In one sentence:** a method that is allowed only one determinant must choose, and the exact state does not have to.
+
+So the sharp point is real *in Hartree–Fock*. It is not something that the electrons of H₂ do.
+:::
+
+Compare the box with your text. Did you miss something? Did we? Add one or two sentences in another colour, or under a line, so that you can see later what was yours.
+
+Make your last save point: `git add .` and then `git commit -m "The puzzle explained"`.
+
+## For the weekly meeting
+
+Bring your page of algebra, the figure and your half page.
+
+1. At the whiteboard, without notes: draw the four arrangements, and explain what $t$ and $U$ do.
+2. Show where $U = 2t$ comes from. You may choose the way: $s = 1$, or the curvature.
+3. Explain the puzzle in two minutes to someone who knows chemistry, but no quantum mechanics.
+
+**Well done.** You have answered the first half of the question of the semester: *why does H₂ break symmetry in Hartree–Fock?* You did it with your own program, and by hand.
+
+And there is a new question. A smooth change of one number ($U/t$, or the distance) leads to a sharp change in the answer. Below the point $m$ is exactly zero, and above it $m$ grows. A magnet that is slowly cooled down behaves a little like this. **Is this a phase transition?** What do *you* think? Write down one reason for and one against. That is where [the roadmap](roadmap.qmd) goes next.

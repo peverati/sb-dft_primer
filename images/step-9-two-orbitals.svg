@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 235" font-family="Helvetica, Arial, sans-serif" font-size="21">
+  <g fill="#333" text-anchor="middle">
+    <text x="150" y="26" font-weight="bold">RHF</text><text x="450" y="26" font-weight="bold">UHF</text>
+    <text x="150" y="192">one, used twice</text><text x="450" y="192">two different ones</text>
+  </g>
+  <line x1="300" y1="12" x2="300" y2="196" stroke="#bbb" stroke-width="1.5"/>
+  <ellipse cx="150" cy="105" rx="120" ry="46" fill="#2f6db3" fill-opacity="0.22" stroke="#2f6db3" stroke-width="2.5"/>
+  <ellipse cx="150" cy="105" rx="111" ry="38" fill="none" stroke="#c8601a" stroke-width="2.5" stroke-dasharray="9 6"/>
+  <circle cx="90" cy="105" r="6" fill="#222"/><circle cx="210" cy="105" r="6" fill="#222"/>
+  <ellipse cx="402" cy="105" rx="72" ry="46" fill="#2f6db3" fill-opacity="0.22" stroke="#2f6db3" stroke-width="2.5"/>
+  <ellipse cx="498" cy="105" rx="72" ry="46" fill="#c8601a" fill-opacity="0.22" stroke="#c8601a" stroke-width="2.5" stroke-dasharray="9 6"/>
+  <circle cx="390" cy="105" r="6" fill="#222"/><circle cx="510" cy="105" r="6" fill="#222"/>
+  <g stroke-width="2.5"><line x1="160" y1="217" x2="192" y2="217" stroke="#2f6db3"/><line x1="342" y1="217" x2="374" y2="217" stroke="#c8601a" stroke-dasharray="9 6"/></g>
+  <g fill="#333"><text x="200" y="224">spin up</text><text x="384" y="224">spin down</text></g>
+</svg>
