@@ -26,10 +26,10 @@ project:
     - .nojekyll
 
 website:
-  title: "Stretching H₂"
-  description: "A guided introduction to symmetry breaking in Hartree–Fock and density functional theory"
-  site-url: https://peverati.github.io/symmetry-breaking
-  repo-url: https://github.com/peverati/symmetry-breaking
+  title: "SB-DFT Primer"
+  description: "A primer on density functional theory and symmetry breaking in electronic structure"
+  site-url: https://peverati.github.io/sb-dft_primer
+  repo-url: https://github.com/peverati/sb-dft_primer
   repo-branch: main
   repo-actions: [issue]
   search:
@@ -47,11 +47,11 @@ website:
     logo-href: https://peverati.github.io
     title: false
     left:
-      - text: "Stretching H₂"
+      - text: "SB-DFT Primer"
         href: index.qmd
     right:
       - icon: github
-        href: https://github.com/peverati/symmetry-breaking
+        href: https://github.com/peverati/sb-dft_primer
         aria-label: "Source on GitHub"
   sidebar:
     style: docked

@@ -1,8 +1,8 @@
-# Stretching H₂
+# SB-DFT Primer
 
-*Last updated: 2026-12-21 19:34*
+*Last updated: 2026-12-21 21:56*
 
-Source of the course website <https://peverati.github.io/symmetry-breaking>: a guided introduction to symmetry breaking in Hartree–Fock and density functional theory.
+Source of the course website <https://peverati.github.io/sb-dft_primer>: a primer on density functional theory (DFT) and symmetry breaking (SB) in electronic structure.
 
 - Pages are the `.qmd` files in this folder.
 - Preview: `quarto preview`

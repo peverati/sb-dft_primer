@@ -1,8 +1,11 @@
 ---
-title: "Stretching H₂"
+title: "SB-DFT Primer"
+subtitle: "A first look at density functional theory and symmetry breaking"
 ---
 
-*Last updated: 2026-12-21 21:22*
+*Last updated: 2026-12-21 21:56*
+
+This is a loose primer, not a textbook. It teaches the basics of electronic structure theory by following **one experiment**, from the first calculation to an open research question.
 
 Take the simplest molecule there is, H₂: two hydrogen atoms and two electrons. Pull the atoms apart, slowly, until the bond is gone. What happens to the electrons along the way?
 
