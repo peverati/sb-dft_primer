@@ -1,0 +1,287 @@
+---
+title: "Step 12: What is a phase transition?"
+---
+
+*Last updated: 2026-12-21 21:00*
+
+**You are here:** weeks 10–11, step 12, the first of two. The question of the semester is [why H₂ breaks symmetry in Hartree–Fock, and whether DFT does the same](index.qmd#the-question-of-the-semester). You ended [step 11](step-11-hubbard-dimer.qmd) with a new question: is the sharp point a phase transition? This week you leave H₂ alone and learn how physicists talk about sharp points.
+
+**Time:** about 6 hours. **At the end you have:** two small programs that describe the same magnet. One has a sharp point and the other does not.
+
+## Why it matters
+
+A sharp change is normal for water or for a magnet. For two electrons it is strange. To say *why* it is strange, you first need to know what a real phase transition is, and what it needs.
+
+*Reminder: no AI in this part. You write the loop yourself. You have written it before, for Hartree–Fock.*
+
+## Part A: phases (1 hour)
+
+A **phase** is a form of matter with its own properties. Ice, water and steam are three phases of the same molecules. A **phase transition** is the change from one phase to another, at a definite temperature or pressure.
+
+### A magnet
+
+Think of a magnet as a crowd of very small magnets. Each one points **up** or **down**. Neighbours like to point the same way, because that lowers the energy. Heat shakes them and mixes them up.
+
+![When it is cold, the small magnets agree. When it is hot, heat wins.](images/step-12-magnets.svg){fig-alt="Two groups of 24 arrows. On the left, all but one point up. On the right, twelve point up and twelve point down, in a random pattern." width="100%"}
+
+Count the arrows and define
+
+$$m = \frac{\text{number up} - \text{number down}}{\text{total number}}$$
+
+If all point up, $m = 1$. If all point down, $m = -1$. If they are mixed evenly, $m = 0$.
+
+A number like this is called an **order parameter**: it is zero in one phase and not zero in the other. It tells you which phase you are in. The temperature at which it becomes zero is the **critical temperature**, $T_\mathrm{c}$. For iron it is about 770 °C. Above that, iron is no longer a permanent magnet.
+
+You already know an order parameter. In [step 11](step-11-hubbard-dimer.qmd) you called it $m$ too.
+
+### Two kinds of transition
+
+![In both pictures, $T_\mathrm{c}$ is the temperature of the transition.](images/step-12-two-kinds.svg){fig-alt="Two graphs of an order parameter against temperature divided by the critical temperature. On the left it drops suddenly from 0.8 to 0. On the right it falls smoothly and reaches zero at the critical temperature with a steep slope." width="100%"}
+
+- **First-order:** the order parameter jumps. Water boiling in an open pan is like this. At 100 °C the density falls suddenly, by a factor of about 1600.
+- **Continuous:** the order parameter has no jump. It starts from zero and grows. The magnet is like this. The point is still sharp: on one side $m$ is exactly zero, and on the other side it is not.
+
+### Breaking a symmetry
+
+Stand a pencil on its tip. No direction is special: that is the **symmetry**. The pencil falls, and now it points in *one* direction. Nothing in the rules chose that direction. The pencil had to choose one.
+
+The magnet does the same. The rules do not prefer up or down. Yet a cold magnet points one way. We say that the symmetry is **broken**: the rules are symmetric, but the result is not.
+
+Not every phase transition breaks a symmetry. Freezing does: in a liquid all places and directions are alike, and in a crystal they are not. Boiling does not.
+
+**Your turn.** In `notes.md`, answer in one or two lines each:
+
+1. In your H₂ calculations, what plays the role of the temperature, the thing you change from outside?
+2. What plays the role of $m$?
+3. Did it jump, or did it start from zero? Look at your $\langle S^2 \rangle$ figure from [step 4](step-4-evidence.qmd).
+
+## Part B: a magnet that has a mean field (2 hours)
+
+In a real magnet, every small magnet feels its neighbours, and every neighbour feels it back. That is hard to calculate. So we make a simplification: **each small magnet feels only the average of all the others**. This average is called a **mean field**.
+
+You have met this idea before. In Hartree–Fock, each electron feels only the average of the others.
+
+For the magnet, the mean-field idea gives one short equation:
+
+$$m = \tanh\!\left(\frac{m\,T_\mathrm{c}}{T}\right)$$
+
+The function $\tanh$ is an S-shaped curve that stays between $-1$ and $1$. The important thing is that $m$ is on *both* sides. The average decides what each small magnet does, and together the small magnets make the average.
+
+::: {.callout-note collapse="true"}
+## Where does the equation come from? (optional)
+A small magnet in a field has two states. Up has a lower energy and down a higher one. At temperature $T$, the Boltzmann factors of the two states are $e^{x}$ and $e^{-x}$, where $x$ is the strength of the field compared with the temperature. The average is
+
+$$\frac{e^{x} - e^{-x}}{e^{x} + e^{-x}} = \tanh x$$
+
+In a mean field, the strength of the field is proportional to $m$. If we measure it so that $x = m\,T_\mathrm{c}/T$, we get the equation above.
+:::
+
+You know how to solve an equation like this: guess $m$, calculate a new $m$, and repeat until it stops changing. It is [the loop of step 7](step-7-the-loop.qmd), with one number instead of a matrix.
+
+Make a file `magnet.py`:
+
+```{.python filename="magnet.py"}
+import matplotlib.pyplot as plt
+import numpy as np
+
+
+def magnetisation(T, start=1.0):
+    """Solve m = tanh(m/T) with a loop. T is in units of Tc."""
+    m = start
+    for step in range(100000):
+        # Your turn:
+        #   1. calculate the new m from the old one
+        #   2. if they differ by less than 1e-10, return the new m
+        #   3. otherwise the new m becomes the old m
+        pass
+    print("Not converged at T =", T)
+    return m
+
+
+print(magnetisation(0.5))
+print(magnetisation(0.9))
+```
+
+The program measures the temperature in units of $T_\mathrm{c}$, so `T = 0.5` means half the critical temperature. Useful pieces are `np.tanh(...)` and `abs(...)`, which removes a minus sign.
+
+**How to know it is right:** the two numbers are about 0.958 and 0.525.
+
+Now draw the whole curve:
+
+1. Calculate $m$ for the temperatures `np.arange(0.21, 1.5, 0.02)`.
+2. Plot $m$ against $T/T_\mathrm{c}$. The labels are `r"$T/T_\mathrm{c}$"` and `r"$m$"`.
+3. Save the figure as `magnet.png`.
+
+**How to know it is right:** the curve begins near 1, falls faster and faster, and reaches zero at $T/T_\mathrm{c} = 1$. After that it stays at zero. A tiny number such as `1e-9` counts as zero.
+
+::: {.callout-tip collapse="true"}
+## If something goes wrong
+- **`None` is printed:** the function ended without `return`. Check the spaces in front of the last line, `return m`.
+- **"Not converged" at every temperature:** do you replace the old $m$ by the new one?
+- **$m$ is 1 at every temperature:** you compare the new $m$ with itself. Compare first, then replace.
+- **$m$ does not go to zero above $T_\mathrm{c}$:** you wrote `m * T` instead of `m / T`.
+:::
+
+### Two experiments with the start
+
+Use a temperature below $T_\mathrm{c}$, for example `T = 0.8`, and try these starting values: `1.0`, `0.01`, `-0.5` and exactly `0.0`.
+
+Write down what you get, and answer:
+
+1. Which two answers are mirror images of each other? Which symmetry is broken?
+2. What happens when you start from exactly zero? Where have you seen this before?
+
+::: {.callout-note collapse="true"}
+## Open this after you have written your answers
+From exactly zero, the loop stays at zero, because $\tanh 0 = 0$. Zero *is* a solution. But below $T_\mathrm{c}$ it is not a stable one: a start of 0.01 already runs away from it.
+
+This is the trap of [step 3](step-3-curve.qmd), when UHF stayed on the RHF answer until you pushed it. It is also the ball on top of the hill from [step 10](step-10-is-it-stable.qmd).
+:::
+
+### One experiment with the speed
+
+Let your function also print the number of steps when it is finished. Compare `T = 0.5`, `0.9` and `0.99`.
+
+**How to know it is right:** the number of steps grows from about ten to several hundred. Near a critical point the loop becomes very slow. Your Hartree–Fock loop did the same near the critical distance, and for the same reason: the ground is almost flat there.
+
+## Part C: the same magnet, without the simplification (2 hours)
+
+Now we take $N$ small magnets, where each one interacts with all the others, and calculate the averages **exactly**. We count every possible arrangement and simplify nothing.
+
+### Two magnets, by hand
+
+With $N = 2$ there are four arrangements. The Boltzmann factor says how probable each one is, compared with the others. We call it the **weight**.
+
+| Arrangement | $m$ | Weight |
+|:--|:--|:--|
+| up, up | $1$ | $e^{T_\mathrm{c}/T}$ |
+| up, down | $0$ | $1$ |
+| down, up | $0$ | $1$ |
+| down, down | $-1$ | $e^{T_\mathrm{c}/T}$ |
+
+An average is the sum of (weight × value), divided by the sum of the weights. Take $T = T_\mathrm{c}$, so the large weight is $e^1 = 2.718$. Calculate with a pocket calculator:
+
+1. the average of $m$, written $\langle m \rangle$
+2. the average of $|m|$, that is, of $m$ without its sign, written $\langle |m| \rangle$
+
+Then answer: could $\langle m \rangle$ be anything else at another temperature? Why not?
+
+::: {.callout-tip collapse="true"}
+## Check your result
+$\langle m \rangle = 0$. Up-up and down-down have the same weight and cancel. This is true at every temperature.
+
+$\langle |m| \rangle = \dfrac{2 \times 2.718}{2 \times 2.718 + 2} = 0.731$
+:::
+
+So the exact $\langle m \rangle$ is of no use as a witness: it is always zero. The exact answer keeps the symmetry. It contains "all up" and "all down" equally. We use $\langle |m| \rangle$ instead. It asks: *do the small magnets agree with each other?* It does not ask in which direction.
+
+### Many magnets, by computer
+
+For $N$ magnets the counting is given to you. Make a file `small_magnet.py`:
+
+```{.python filename="small_magnet.py"}
+import matplotlib.pyplot as plt
+import numpy as np
+from scipy.special import gammaln
+
+
+def probabilities(N, T):
+    """All possible m for N magnets, and the probability of each."""
+    up = np.arange(N + 1)               # 0, 1, ..., N magnets point up
+    m = (2 * up - N) / N
+    ways = gammaln(N + 1) - gammaln(up + 1) - gammaln(N - up + 1)
+    log_weight = ways + N * m**2 / (2 * T)
+    weight = np.exp(log_weight - log_weight.max())
+    return m, weight / weight.sum()
+
+
+m, p = probabilities(2, 1.0)
+print(m)
+print(p)
+
+# Your turn: calculate the average of m and the average of |m|
+```
+
+You do not need to understand every line. Two things are enough:
+
+- **`ways`** counts how many arrangements have the same $m$. There are many ways to have half up and half down, but only one way to have all up.
+- The function works with **logarithms**, because the real numbers would be too large for the computer.
+
+You get two arrays: the possible values `m`, and the probability `p` of each. The probabilities add up to 1, so an average is just `np.sum(p * value)`.
+
+**How to know it is right:** for $N = 2$ and $T = T_\mathrm{c}$ you get your two results from the pocket calculator.
+
+Now make one figure:
+
+1. Write a loop over the temperatures, and collect $\langle |m| \rangle$. Use `np.arange(0.21, 1.5, 0.02)` again.
+2. Put a second loop around it, for `N` in `[10, 100, 1000]`.
+3. Draw the three curves in one figure, with a legend. Add your mean-field curve from Part B: copy the function `magnetisation` into this file.
+4. The label for the vertical axis is `r"$\langle |m| \rangle$"`.
+
+**How to know it is right:**
+
+- As $N$ grows, the curves come closer to the mean-field curve.
+- At $T = 0.5\,T_\mathrm{c}$, the curve for $N = 1000$ and the mean-field curve lie on top of each other.
+- At high temperature the curves do not reach zero, but they come closer to it for larger $N$.
+
+::: {.callout-tip collapse="true"}
+## Hint: a loop inside a loop
+```python
+for N in [10, 100, 1000]:
+    values = []
+    for T in temperatures:
+        # get m and p, then append the average of |m| to values
+        pass
+    plt.plot(temperatures, values, label=f"N = {N}")
+```
+The list `values` must start empty again for every `N`.
+:::
+
+### Look for the sharp point
+
+Take the curve for $N = 1000$. It looks almost sharp near $T_\mathrm{c}$. Zoom in: calculate it again between 0.9 and 1.1 with a step of 0.002, and look at the figure. Is there a corner? Do the same for the mean-field curve.
+
+At exactly $T_\mathrm{c}$ your function may print "Not converged". That is fine: the loop is slowest there, and $m$ is already almost zero.
+
+Write two sentences in `notes.md` about what you see.
+
+::: {.callout-note collapse="true"}
+## Open this after you have looked
+However large $N$ is, the curve is smooth when you zoom in far enough. There is a simple reason. The exact average is a sum with a *finite* number of terms, and every term changes smoothly with the temperature. Such a sum cannot have a corner.
+
+**A truly sharp transition needs an infinite number of particles.** A real magnet has about $10^{23}$ of them. That is not infinite, but the rounding is so small that nobody can see it.
+:::
+
+## Part D: put it together (1 hour)
+
+### Read Anderson again (30 minutes)
+
+In the holidays you read [P. W. Anderson, "More Is Different"](holiday-guide.qmd). It is in our Zotero group. Read it again, quickly. Look for these two things:
+
+- The ammonia molecule and the sugar molecule. Which one is like your small magnet, and which one is like a large one?
+- The place where Anderson speaks about the limit of very large $N$. You have just made that limit with your own program. What does he say happens there?
+
+### One table (30 minutes)
+
+Copy this table into `notes.md` and fill it in from your own figures.
+
+| | Mean-field magnet | Exact magnet, $N$ finite |
+|:--|:--|:--|
+| Is there a sharp point? | | |
+| Can the average of $m$ be different from zero? | | |
+| Does each small magnet feel the others, or only their average? | | |
+
+Now the most important line of the week. Finish this sentence: *"The mean-field magnet can have a sharp point because…"*
+
+Make a save point: `git add .` and then `git commit -m "Mean-field magnet and small magnets"`.
+
+## For the weekly meeting
+
+Bring your two figures and the table.
+
+1. What is an order parameter? Give one example from physics and one from your own project.
+2. What is the difference between a first-order and a continuous transition? Draw both.
+3. You have two calculations of the same kind of magnet. Why does only one of them have a sharp point?
+4. At the end of step 11 you wrote one reason for and one against calling the sharp point in H₂ a phase transition. Would you change them now? Which of your two magnets is Hartree–Fock more like?
+
+Next: [step 13, one valley becomes two](step-13-landau.qmd).

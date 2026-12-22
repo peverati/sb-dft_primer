@@ -1,0 +1,302 @@
+---
+title: "Step 13: One valley becomes two"
+---
+
+*Last updated: 2026-12-21 21:00*
+
+**You are here:** weeks 10–11, step 13, the second of two. The question of the semester is [why H₂ breaks symmetry in Hartree–Fock, and whether DFT does the same](index.qmd#the-question-of-the-semester). In step 11 you explained the sharp point in your own words. Today the magnet, the Hubbard dimer and your own H₂ meet, and the sharp point gets its proper name.
+
+**Time:** about 6 hours. **At the end you have:** one number, measured three times from three different systems.
+
+## Why it matters
+
+In [step 12](step-12-phase-transitions.qmd) you saw that a mean-field magnet has a sharp point. In H₂, Hartree–Fock has one too. Do they only *look* alike, or are they the same thing? A picture cannot decide this. A number can.
+
+*Reminder: no AI in this part. There is some algebra this week. Do it on paper, slowly, and bring the paper to the meeting even if it is wrong.*
+
+## Part A: Landau's idea (1 hour)
+
+The physicist Lev Landau asked: what is the simplest energy curve that can describe a continuous transition? His answer uses only the order parameter $m$:
+
+$$E(m) = E_0 + a\,m^2 + b\,m^4$$
+
+Here $E_0$, $a$ and $b$ are numbers, and $b$ is positive.
+
+- **Why no $m$ or $m^3$?** Up and down are equally good, so $m$ and $-m$ must have the same energy. Only even powers do that.
+- **Why must $b$ be positive?** Then the curve goes up at both ends, and $m$ cannot run away.
+- **What does $a$ do?** Everything interesting. Find out yourself.
+
+Make a file `landau.py`. Plot the curve for `m = np.linspace(-1.2, 1.2, 241)`, with $E_0 = 0$ and $b = 1$. Draw three curves in one figure: $a = 1$, $a = 0$ and $a = -1$. Label the axes `r"$m$"` and `r"$(E - E_0)/b$"`.
+
+**How to know it is right:** you see these three shapes.
+
+![The three shapes. In the last one, the ball can lie in either valley.](images/step-13-valleys.svg){fig-alt="Three energy curves against m. The first is one valley with a ball at m = 0. The second has a flat bottom at m = 0. The third has a hill at m = 0 and two valleys, one on each side." width="100%"}
+
+This is the picture from [step 10](step-10-is-it-stable.qmd), where one valley became two when you rotated the orbitals of H₂.
+
+### Where is the bottom of the valley?
+
+At the bottom, the slope of the curve is zero. The slope of $m^2$ is $2m$, and the slope of $m^4$ is $4m^3$. So
+
+$$2a\,m + 4b\,m^3 = 0$$
+
+Take $2m$ out of both terms, and find the two kinds of solution on paper. Then use your formula to find the two valleys of the curve with $a = -1$ and $b = 1$, and compare with your figure.
+
+::: {.callout-tip collapse="true"}
+## Check your result
+$2m\,(a + 2b\,m^2) = 0$. Either $m = 0$, or
+
+$$m^2 = -\frac{a}{2b}$$
+
+The second solution exists only if $a$ is negative. For $a = -1$ and $b = 1$ it gives $m = \pm 0.71$.
+:::
+
+The sharp point is where $a$ changes its sign. The formula also says *how* $m$ grows after that point. If $a$ is $-0.01$, then $-0.04$, then $-0.09$, what happens to $m$? Calculate the three values for $b = 1$.
+
+You see that $m$ is not proportional to the distance from the critical point. It is proportional to the **square root** of that distance. At first $m$ grows extremely fast, and then more slowly.
+
+## Part B: measure an exponent (1¼ hours)
+
+A square root is the power ½, because $\sqrt{x} = x^{1/2}$. So Landau makes a prediction that you can test:
+
+$$m = C\,x^{\beta} \qquad \text{with } \beta = \tfrac12$$
+
+Here $x$ is the distance from the critical point and $C$ is some constant. The power $\beta$ (the Greek letter *beta*) is called a **critical exponent**. How do you measure a power?
+
+### The log-log plot
+
+Take the logarithm of both sides:
+
+$$\log m = \log C + \beta \log x$$
+
+This is the equation of a straight line. If you plot $\log m$ against $\log x$, **the slope is the exponent**. This is called a **log-log plot**.
+
+![The same two functions, twice. On log-log axes every power becomes a straight line. The slopes are ½ and 1.](images/step-13-log-log.svg){fig-alt="Left, ordinary axes: the square root of x is a curve and x is a straight line. Right, logarithmic axes: both are straight lines, and the line of the square root is half as steep." width="100%"}
+
+On log-log axes, equal steps mean equal *factors*: 0.001, 0.01, 0.1, 1. So you can see the points very near the critical point, which are squeezed into the corner of an ordinary plot.
+
+Test the method first with something you know. Make a file `exponent.py`:
+
+```{.python filename="exponent.py"}
+import matplotlib.pyplot as plt
+import numpy as np
+
+
+def exponent(x, y):
+    """Slope of the straight line through log(y) against log(x)."""
+    slope, _ = np.polyfit(np.log10(x), np.log10(y), 1)
+    return slope
+
+
+x = np.logspace(-3, -2, 10)      # 10 numbers from 0.001 to 0.01
+print(exponent(x, 5 * x**2))
+```
+
+The function `np.polyfit(..., ..., 1)` finds the best straight line through the points. What should this program print? What changes if you replace the 5 by another number? Try it.
+
+### The magnet
+
+Copy your function `magnetisation` from `magnet.py` into `exponent.py`. Near the critical point the loop is slow, so change `1e-10` to `1e-12`, to stop it from ending too early.
+
+The distance from the critical point is $x = (T_\mathrm{c} - T)/T_\mathrm{c}$. In the units of the program this means `T = 1 - x`.
+
+1. Calculate $m$ for the ten values of `x`.
+2. Plot $m$ against $x$. Use `plt.loglog(x, m, "o")` instead of `plt.plot`. Label the axes as shown below. If a label is cut off in the figure, put `plt.tight_layout()` just before `plt.savefig(...)`.
+3. Print the exponent.
+
+```python
+plt.xlabel(r"$(T_\mathrm{c} - T)/T_\mathrm{c}$")
+plt.ylabel(r"$m$")
+```
+
+**How to know it is right:** the points lie on a straight line, and the exponent is between 0.49 and 0.50.
+
+Now repeat with `x = np.logspace(-1, -0.3, 10)`, which goes from 0.1 to 0.5. The exponent is no longer close to ½. Why? Look again at what Landau assumed.
+
+::: {.callout-tip collapse="true"}
+## Hint
+Landau's formula stops at $m^4$. The next terms, such as $m^6$, are small only when $m$ is small. How large is $m$ at $x = 0.5$?
+:::
+
+## Part C: the Hubbard dimer is a Landau energy (1¼ hours)
+
+Now go back to the model that you solved by hand in [step 11](step-11-hubbard-dimer.qmd). Its Hartree–Fock energy at a fixed $m$ is
+
+$$E(m) = -2t\sqrt{1 - m^2} + \frac{U}{2}\left(1 - m^2\right)$$
+
+This does not look like Landau's formula, because of the square root. In step 11 you replaced the root by $1 - \tfrac12 m^2$, and found the number in front of $m^2$. That told you *where* the valley becomes a hill. To see where the two new valleys are, you need one more term:
+
+$$\sqrt{1 - m^2} \approx 1 - \frac{m^2}{2} - \frac{m^4}{8}$$
+
+**Test it first.** Calculate both sides with a pocket calculator for $m = 0.1$ and for $m = 0.5$. How many digits agree?
+
+**Then use it.** On paper:
+
+1. Put the approximation into $E(m)$ and multiply out the brackets.
+2. Collect the terms: first those without $m$, then those with $m^2$, then those with $m^4$.
+3. Compare with $E_0 + a\,m^2 + b\,m^4$. What are $E_0$, $a$ and $b$?
+4. Is your $a$ the same as in step 11? At which $U$ does it change its sign?
+5. Use $m^2 = -a/(2b)$ to find $m$ close to the critical point.
+
+::: {.callout-tip collapse="true"}
+## Check your algebra
+$$E(m) \approx \left(-2t + \frac{U}{2}\right) + \left(t - \frac{U}{2}\right) m^2 + \frac{t}{4}\,m^4$$
+
+- $E_0 = -2t + U/2$. This is the RHF energy.
+- $a = t - U/2$. It is zero at $U = 2t$, the critical point that you know.
+- $b = t/4$. It is always positive.
+- $m^2 = (U - 2t)/t$
+
+A common slip is a sign: the square root is multiplied by $-2t$, so its $-m^2/2$ becomes $+t\,m^2$.
+:::
+
+Stop for a moment. You did not *assume* Landau's energy here. You started from Hartree–Fock for two electrons, and Landau's energy came out.
+
+**Now see how good it is.** Make a file `dimer_landau.py`. With $t = 1$ and $U = 2.2$, plot two curves in one figure, for $m$ between $-1$ and $1$: the full $E(m)$, and Landau's version with your $E_0$, $a$ and $b$. The labels are `r"$m$"` and `r"$E/t$"`. Then do the same for $U = 4$.
+
+**How to know it is right:** for $U = 2.2$ the two curves are almost the same in the middle, and both have their valleys near $m = \pm 0.4$. For $U = 4$ they agree only close to $m = 0$. Landau's idea works *near* the critical point.
+
+**And measure it.** Step 11 gave you the full result, $m = \sqrt{1 - 4t^2/U^2}$. Use it for $U = 2t + x\,t$, with `x = np.logspace(-3, -2, 10)`, and find the exponent with your function `exponent`.
+
+**How to know it is right:** again between 0.49 and 0.50.
+
+## Part D: your own H₂ (1¾ hours)
+
+The dimer is a model. What about the real calculation, the one that started this project?
+
+You need an order parameter for H₂. You already have a good one. For the dimer, $\langle S^2 \rangle$ is exactly $m^2$. So for H₂ we use
+
+$$m = \sqrt{\langle S^2 \rangle}$$
+
+If Landau is right, $m$ grows like the square root of the distance from the critical point $R_\mathrm{c}$. Then $\langle S^2 \rangle = m^2$ must grow like a **straight line**.
+
+::: {.callout-note collapse="true"}
+## Why is $\langle S^2 \rangle$ equal to $m^2$? (optional)
+With one electron of each spin, UHF gives $\langle S^2 \rangle = 1 - s^2$, where $s$ is the overlap of the two orbitals. If the orbitals are the same, $s = 1$ and $\langle S^2 \rangle = 0$. In the dimer, the overlap is $s = \sqrt{1 - m^2}$. So $\langle S^2 \rangle = 1 - (1 - m^2) = m^2$.
+
+For H₂, the polarisation of one atom is not exactly the same number as $\sqrt{\langle S^2 \rangle}$. But near the critical point the two grow in the same way.
+:::
+
+Use PySCF here, because its loop is faster near the critical point than a simple one. Make a file `h2_exponent.py`, with your function `make_molecule` from step 3 and this:
+
+```{.python filename="h2_exponent.py"}
+import matplotlib.pyplot as plt
+import numpy as np
+from pyscf import gto, scf
+
+# Copy make_molecule from step 3 and exponent from Part B here
+
+
+def s_squared(R):
+    """<S^2> of the UHF answer with a pushed guess, R in bohr."""
+    mol = make_molecule(R)
+    mf = scf.UHF(mol)
+    mf.conv_tol = 1e-12          # a strict test, because the loop is slow here
+    mf.max_cycle = 200
+    # Your turn, as in step 3:
+    #   1. get the initial guess and push it (two lines)
+    #   2. run the calculation from the pushed guess
+    #   3. check mf.converged
+    #   4. return <S^2>
+
+
+distances = np.arange(2.30, 2.41, 0.02)      # six distances
+```
+
+The six distances are right for `cc-pvdz`. If you use `sto-3g`, start at 2.20 and stop at 2.31.
+
+### The straight line
+
+1. Calculate $\langle S^2 \rangle$ for the six distances and plot it against $R$, as points.
+2. Find the best straight line, and draw it in the same figure. Here `s2` is your array with the six values:
+
+   ```python
+   slope, start = np.polyfit(distances, s2, 1)
+   ```
+
+3. The line reaches zero at `R_c = -start / slope`. Print it.
+
+**How to know it is right:** the points are very close to the line. Your $R_\mathrm{c}$ agrees with the critical distance that you found in step 10 to within about 0.01 $a_0$.
+
+::: {.callout-tip collapse="true"}
+## If something goes wrong
+- **$\langle S^2 \rangle$ is zero everywhere:** the push is missing. For `n = mol.nao // 2`, the two lines are `guess[0][n:, n:] = 0` and `guess[1][:n, :n] = 0`.
+- **The first value is zero and the others are not:** your first distance is still below the critical point. Is it the right one for your basis set?
+- **"unsupported operand" or "can only concatenate":** turn your list into an array with `np.array(...)`.
+- **A warning about a logarithm, or `nan`:** one of the distances minus `R_c` is negative or zero.
+:::
+
+### The exponent
+
+Now make the log-log plot of $m = \sqrt{\langle S^2 \rangle}$ against $x = R - R_\mathrm{c}$, and print the exponent. The labels are:
+
+```python
+plt.xlabel(r"$(R - R_\mathrm{c})/a_0$")
+plt.ylabel(r"$\sqrt{\langle S^2 \rangle}$")
+```
+
+**How to know it is right:** the exponent is close to ½, between about 0.48 and 0.54.
+
+### How sure are you?
+
+Change your $R_\mathrm{c}$ by $+0.01$ and then by $-0.01\,a_0$, and print the exponent again. It moves a lot. Near a critical point, everything depends on knowing exactly where that point is.
+
+There is one more weak spot. You found $R_\mathrm{c}$ by drawing a straight line through $\langle S^2 \rangle$, so you had already used the square root. For a fair test, take the $R_\mathrm{c}$ from step 10, which knew nothing about square roots. Use the middle between the last stable and the first unstable distance. See what you get. Write one honest sentence about it in `notes.md`.
+
+## Part E: what it all means (45 minutes)
+
+Collect your results:
+
+| System | You change | Critical point | Exponent |
+|:--|:--|:--|:--|
+| Mean-field magnet | $T$ | | |
+| Hubbard dimer, HF | $U$ | | |
+| H₂, HF | $R$ | | |
+
+One law, three systems. This is why we call the symmetry breaking in Hartree–Fock a **mean-field transition**.
+
+Now compare Hartree–Fock with the exact answer. The first line is done for you. Fill in the others.
+
+| Two electrons, stretched | Exact | Hartree–Fock |
+|:--|:--|:--|
+| How does the energy change? | smoothly, everywhere | with a sharp point |
+| Is there an order parameter that starts from zero? | | |
+| Are the two atoms (or sites) always treated alike? | | |
+| What does each electron feel? | | |
+| Which magnet from step 12 is it like? | | |
+
+For the exact dimer, look at the formula from step 11: $E = U/2 - \sqrt{U^2/4 + 4t^2}$. Can the part under the square root ever become zero?
+
+### The first half of the answer, in new words
+
+In step 11 you said it like this: one determinant must *choose*, and the exact state does not have to. Here is the same thing in the language of this block. With one determinant, each electron feels only the *average* of the other one. That is a mean field.
+
+A mean field is a good idea when each particle feels a very large crowd. In a large crowd, the odd behaviour of one member does not matter, and the average says it all. An electron in H₂ does not feel a crowd. It feels *one* other electron.
+
+> **Hartree–Fock treats a molecule with two electrons as if it had a mean field. That is why it can have a sharp point, although the molecule has none.**
+
+Be careful with one thing. H₂ does **not** have a phase transition. Nothing is heated, and there are only two electrons. The sharp point belongs to the *method*, not to the molecule.
+
+Go back to your two reasons from the end of step 11, one for and one against a phase transition. Rewrite them in your own words, in about five sentences, in `notes.md`. Then make a save point: `git add .` and `git commit -m "Landau: three systems, one exponent"`.
+
+::: {.callout-note collapse="true"}
+## Is the exponent always ½? (optional)
+No. In real magnets, neighbours do not feel an average, and the measured exponent is smaller, about 0.3 to 0.4. The value ½ is the sign of a mean field. That is why it is such a good witness for us.
+:::
+
+## For the weekly meeting
+
+Bring your algebra, the log-log plots and the two tables.
+
+1. Draw $E(m)$ before, at and after the critical point. Where is the ball?
+2. What is a log-log plot good for? What does its slope tell you?
+3. Show on paper where $U = 2t$ comes from in Landau's picture.
+4. A friend says: "So H₂ has a phase transition at 2.3 bohr!" What do you answer?
+
+## The next question
+
+Hartree–Fock uses one determinant and a mean field, and it breaks the symmetry. **DFT**, in the form that chemists use, also works with one determinant. But it has an extra ingredient that should contain what the mean field forgets.
+
+So, does DFT do the same? Write down your prediction *now*, with one reason, before you calculate anything.
+
+Next: [step 14, what is DFT?](step-14-what-is-dft.qmd).
