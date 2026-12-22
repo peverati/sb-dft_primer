@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 230" font-family="Helvetica, Arial, sans-serif" font-size="17">
+  <g stroke="#5b6b7b" stroke-width="3">
+    <line x1="325" y1="40" x2="365" y2="40"/>
+    <line x1="295" y1="110" x2="395" y2="110" stroke-dasharray="8 7"/>
+  </g>
+  <g fill="#2f6db3">
+    <circle cx="315" cy="40" r="22"/><circle cx="375" cy="40" r="22"/>
+    <circle cx="275" cy="110" r="22"/><circle cx="415" cy="110" r="22"/>
+    <circle cx="205" cy="180" r="22"/><circle cx="485" cy="180" r="22"/>
+  </g>
+  <g fill="#fff" text-anchor="middle" font-weight="bold">
+    <text x="315" y="46">H</text><text x="375" y="46">H</text>
+    <text x="275" y="116">H</text><text x="415" y="116">H</text>
+    <text x="205" y="186">H</text><text x="485" y="186">H</text>
+  </g>
+  <g fill="#444">
+    <text x="10" y="46">A normal bond</text>
+    <text x="10" y="116">A stretched bond</text>
+    <text x="10" y="186">Two atoms</text>
+  </g>
+</svg>

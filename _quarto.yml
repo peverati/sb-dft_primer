@@ -1,30 +1,62 @@
 project:
   type: website
-  output-dir: _site
+  output-dir: docs          # GitHub Pages serves this folder
   render:
     - index.qmd
     - holiday-guide.qmd
     - roadmap.qmd
+  resources:
+    - .nojekyll
 
 website:
   title: "Stretching H₂"
-  search: false
+  description: "A guided introduction to symmetry breaking in Hartree–Fock and density functional theory"
+  site-url: https://peverati.github.io/symmetry-breaking
+  repo-url: https://github.com/peverati/symmetry-breaking
+  repo-branch: main
+  repo-actions: [issue]
+  search:
+    location: sidebar
+    type: textbox
   navbar:
+    collapse: false
+    logo:
+      light:
+        path: images/logo-light.png
+        alt: "Peverati research group logo"
+      dark:
+        path: images/logo-dark.png
+        alt: "Peverati research group logo"
+    logo-href: https://peverati.github.io
+    title: false
     left:
-      - text: Home
+      - text: "Stretching H₂"
         href: index.qmd
-      - text: Holiday guide
+    right:
+      - icon: github
+        href: https://github.com/peverati/symmetry-breaking
+        aria-label: "Source on GitHub"
+  sidebar:
+    style: docked
+    contents:
+      - text: "Home"
+        href: index.qmd
+      - text: "Holiday guide"
         href: holiday-guide.qmd
-      - text: Semester roadmap
+      - text: "Semester roadmap"
         href: roadmap.qmd
+  page-navigation: true
   page-footer:
-    center: "Drafted with AI help and reviewed by your supervisor before use."
+    center: "Drafted with AI help · [Peverati research group](https://peverati.github.io)"
 
 lang: en-GB
 
 format:
   html:
-    theme: cosmo
+    theme:
+      light: cosmo
+      dark: darkly
     css: styles.css
+    include-after-body: header-pin.html
     toc: true
     toc-title: On this page

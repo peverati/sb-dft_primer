@@ -1,0 +1,189 @@
+[
+  {
+    "objectID": "roadmap.html",
+    "href": "roadmap.html",
+    "title": "Semester roadmap",
+    "section": "",
+    "text": "Last updated: 2026-12-21 19:15\nThis is the whole spring on one page: about 15 weeks, at about 6 hours a week. You do not need to understand every word below yet. Each new term will be explained when we get there.\nEverything leads to one question:",
+    "crumbs": [
+      "Stretching H₂",
+      "Semester roadmap"
+    ]
+  },
+  {
+    "objectID": "roadmap.html#weeks-12-see-the-puzzle",
+    "href": "roadmap.html#weeks-12-see-the-puzzle",
+    "title": "Semester roadmap",
+    "section": "Weeks 1–2: See the puzzle",
+    "text": "Weeks 1–2: See the puzzle\nYou set up your Mac and stretch H₂ with PySCF, a free Python program for quantum chemistry. For now you use it as a black box: you press the button and look at what comes out.\nAt the end you can: run a calculation, and plot the energy of H₂ against bond length for approximate and exact methods.",
+    "crumbs": [
+      "Stretching H₂",
+      "Semester roadmap"
+    ]
+  },
+  {
+    "objectID": "roadmap.html#weeks-36-open-the-box",
+    "href": "roadmap.html#weeks-36-open-the-box",
+    "title": "Semester roadmap",
+    "section": "Weeks 3–6: Open the box",
+    "text": "Weeks 3–6: Open the box\nYou learn what Hartree–Fock (HF) does inside: orbitals, determinants, and the loop that improves the answer step by step until it stops changing. Then you write your own small HF program for H₂. The hardest numbers it needs are given to you. If your program is still stuck after two weeks, we go on with PySCF. That is part of the plan, not a failure.\nAt the end you can: explain in plain words what HF does, and check your own program against PySCF.",
+    "crumbs": [
+      "Stretching H₂",
+      "Semester roadmap"
+    ]
+  },
+  {
+    "objectID": "roadmap.html#weeks-79-break-the-symmetry",
+    "href": "roadmap.html#weeks-79-break-the-symmetry",
+    "title": "Semester roadmap",
+    "section": "Weeks 7–9: Break the symmetry",
+    "text": "Weeks 7–9: Break the symmetry\nYou let HF treat the two electrons differently and watch what happens. You learn how to test whether an answer is stable. You also solve a tiny model of H₂, the Hubbard dimer, with pen and paper.\nAt the end you can: find the point where the symmetry breaks, both on the computer and by hand.",
+    "crumbs": [
+      "Stretching H₂",
+      "Semester roadmap"
+    ]
+  },
+  {
+    "objectID": "roadmap.html#weeks-1011-what-is-a-phase-transition",
+    "href": "roadmap.html#weeks-1011-what-is-a-phase-transition",
+    "title": "Semester roadmap",
+    "section": "Weeks 10–11: What is a phase transition?",
+    "text": "Weeks 10–11: What is a phase transition?\nYou step back and learn how physicists describe sudden changes, such as a magnet losing its magnetism when heated. The main tool is Landau theory, a simple way to describe such changes using the shape of an energy curve.\nAt the end you can: say what a phase transition is, and compare it with what you saw in H₂.",
+    "crumbs": [
+      "Stretching H₂",
+      "Semester roadmap"
+    ]
+  },
+  {
+    "objectID": "roadmap.html#weeks-1214-a-first-look-at-dft",
+    "href": "roadmap.html#weeks-1214-a-first-look-at-dft",
+    "title": "Semester roadmap",
+    "section": "Weeks 12–14: A first look at DFT",
+    "text": "Weeks 12–14: A first look at DFT\nYou learn what a functional is: the ingredient of DFT that has to be approximated. Then you stretch H₂ again with three or four different functionals.\nAt the end you can: show whether DFT breaks the symmetry too, and whether the choice of functional matters.",
+    "crumbs": [
+      "Stretching H₂",
+      "Semester roadmap"
+    ]
+  },
+  {
+    "objectID": "roadmap.html#week-15-tell-the-story",
+    "href": "roadmap.html#week-15-tell-the-story",
+    "title": "Semester roadmap",
+    "section": "Week 15: Tell the story",
+    "text": "Week 15: Tell the story\nYou give a short talk and write a four-page report.\nAt the end you can: answer the question of the semester in your own words, with your own figures.\n\nThe weeks are a guide. If a block needs more time, we adjust.",
+    "crumbs": [
+      "Stretching H₂",
+      "Semester roadmap"
+    ]
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Stretching H₂",
+    "section": "",
+    "text": "Last updated: 2026-12-21 19:14\nTake the simplest molecule there is, H₂: two hydrogen atoms and two electrons. Pull the atoms apart, slowly, until the bond is gone. What happens to the electrons along the way?",
+    "crumbs": [
+      "Stretching H₂",
+      "Home"
+    ]
+  },
+  {
+    "objectID": "index.html#the-puzzle",
+    "href": "index.html#the-puzzle",
+    "title": "Stretching H₂",
+    "section": "The puzzle",
+    "text": "The puzzle\nFor a system this small, a computer can find an essentially exact answer. That answer is calm: as the atoms move apart, everything changes smoothly.\nLarger molecules are too hard to solve exactly, so chemists use approximate methods. One of the oldest is Hartree–Fock (HF for short). Try HF on H₂ and something odd happens. Up to a certain distance, its best answer describes the two electrons in the same way. Beyond that distance, its best answer describes them differently. The change starts at one sharp point.\nWhen a balanced answer becomes unbalanced like this, we say that a symmetry is broken. It looks a little like a phase transition, such as water freezing. But this is one small molecule, and the exact answer shows no sharp point at all.",
+    "crumbs": [
+      "Stretching H₂",
+      "Home"
+    ]
+  },
+  {
+    "objectID": "index.html#the-question-of-the-semester",
+    "href": "index.html#the-question-of-the-semester",
+    "title": "Stretching H₂",
+    "section": "The question of the semester",
+    "text": "The question of the semester\n\nWhy does H₂ break symmetry in Hartree–Fock, and does DFT do the same?\n\nDFT means density functional theory. It is the approximate method that chemists use most today. Everything we do this spring is a step towards answering this one question. If you ever feel lost, come back to this page and ask: how does today’s work help with the question?",
+    "crumbs": [
+      "Stretching H₂",
+      "Home"
+    ]
+  },
+  {
+    "objectID": "index.html#how-this-site-works",
+    "href": "index.html#how-this-site-works",
+    "title": "Stretching H₂",
+    "section": "How this site works",
+    "text": "How this site works\n\nStart with the holiday guide. It is light reading for the break.\nThe semester roadmap shows the whole journey on one page.\nNew pages appear as we go. You only see what you need next.\nEach page shows when it was last updated, just under the title.\n\nIn this first part of the project you will learn without AI tools. The holiday guide explains why.",
+    "crumbs": [
+      "Stretching H₂",
+      "Home"
+    ]
+  },
+  {
+    "objectID": "holiday-guide.html",
+    "href": "holiday-guide.html",
+    "title": "Holiday guide",
+    "section": "",
+    "text": "Last updated: 2026-12-21 19:14\nWelcome! This guide is a gentle start for the winter break. It takes 8 to 10 hours in total, in any pieces you like. The aim is to meet the main ideas once, so that they feel familiar in January. It is not a test, and you are not expected to understand everything.",
+    "crumbs": [
+      "Stretching H₂",
+      "Holiday guide"
+    ]
+  },
+  {
+    "objectID": "holiday-guide.html#the-big-picture",
+    "href": "holiday-guide.html#the-big-picture",
+    "title": "Holiday guide",
+    "section": "The big picture",
+    "text": "The big picture\nImagine pulling the two atoms of H₂ apart. A normal bond becomes a stretched bond, and then two separate atoms.\nThe exact answer from quantum mechanics changes smoothly all the way. But a well-known approximate method, Hartree–Fock (HF), has a sharp point. Before it, the method’s best answer describes the two electrons in the same way. After it, the best answer describes them differently. We say that the method breaks a symmetry.\nWhy would a method show a sharp change that the exact answer does not have? And does density functional theory (DFT), the method chemists use most today, do the same? That is your project this spring. Keep the puzzle in mind as you read, and do not worry about solving it yet.",
+    "crumbs": [
+      "Stretching H₂",
+      "Holiday guide"
+    ]
+  },
+  {
+    "objectID": "holiday-guide.html#the-plan",
+    "href": "holiday-guide.html#the-plan",
+    "title": "Holiday guide",
+    "section": "The plan",
+    "text": "The plan\n\n\n\n\nWhat\nTime\n\n\n\n\n1\nAnderson, “More Is Different”\n1 h\n\n\n2\nLinear algebra videos\n2 h\n\n\n3\nPython refresher\n2 h\n\n\n4\nSzabo & Ostlund, first pages\n2½ h\n\n\n5\nBurke & Wagner, “DFT in a nutshell”\n½ h\n\n\n6\nYour one page\n1 h\n\n\n\nThis order works well: the videos make the book easier. If you are stuck for 15 minutes, write down your question and move on. Those questions are useful, so keep them. If time runs short, leave out reading 5.",
+    "crumbs": [
+      "Stretching H₂",
+      "Holiday guide"
+    ]
+  },
+  {
+    "objectID": "holiday-guide.html#the-readings",
+    "href": "holiday-guide.html#the-readings",
+    "title": "Holiday guide",
+    "section": "The readings",
+    "text": "The readings\n\n1. “More Is Different” (1 hour)\nP. W. Anderson, Science 177, 393–396 (1972). doi.org/10.1126/science.177.4047.393\n\nWhy it matters: this famous four-page essay is about why large systems do things that small ones do not. Broken symmetry is at its centre.\nLook for: what Anderson means by “symmetry”, his example of the ammonia molecule, and what changes as things get bigger.\nSkip: the details about nuclei and superconductors. Follow the argument, not every example.\n\n\n\n2. Essence of Linear Algebra (2 hours)\nFree videos by 3Blue1Brown (Grant Sanderson). Full playlist on YouTube\n\nWhy it matters: in quantum chemistry we turn hard equations into tables of numbers, called matrices. The answers we want are often their eigenvectors and eigenvalues. These videos show what those words mean, in pictures.\nWatch these seven (about 80 minutes, plus time to pause):\n\nChapter 1: Vectors\nChapter 2: Linear combinations, span, and basis vectors\nChapter 3: Linear transformations and matrices\nChapter 4: Matrix multiplication as composition\nChapter 6: The determinant\nChapter 13: Change of basis\nChapter 14: Eigenvectors and eigenvalues\n\nLook for: what a matrix does to space, and what is special about an eigenvector.\nSkip: the other chapters. Chapter 9, on dot products, is a good extra.\n\n\n\n3. Python refresher (2 hours)\nSoftware Carpentry, Plotting and Programming in Python. It is free.\n\nWhy it matters: in January you will use Python to stretch H₂ and plot the result.\nDo these parts: 2. Variables, 11. Lists, 12. For Loops, 16. Writing Functions, and the first example in 9. Plotting. Go quickly over what you already know.\nSkip: the installation, and anything that opens a data file or uses “pandas” or “DataFrames”.\nNothing to install: open this free notebook page in your browser and choose Python (Pyodide) under “Notebook”. The first start can take a minute. Save a copy of your work with File → Download.\nFinish with this: write a function that returns (x − 1)². Use a loop to compute it for values of x from 0 to 3, then plot the result and label both axes.\n\n\n\n4. Modern Quantum Chemistry (2½ hours)\nA. Szabo and N. S. Ostlund, Modern Quantum Chemistry: Introduction to Advanced Electronic Structure Theory, Dover (1996), ISBN 978-0-486-69186-2. Look for it in the library, or buy the inexpensive paperback.\n\nWhy it matters: this is our main textbook for the spring. For now, you are just getting to know it.\nChapter 1, the maths (1½ hours): read 1.1.1 to 1.1.3 (vectors, matrices, determinants), 1.1.6 (the eigenvalue problem) and 1.3.1 (the variation principle). Look quickly at 1.1.4 and 1.2, just to see the notation.\nChapter 2, the start (1 hour): read from the beginning to the end of 2.2.3, “Slater Determinants”. Stop there.\nLook for two ideas. First, the variation principle: the energy of an approximate answer is never below the true lowest energy. Second, a Slater determinant: a way to write down several electrons so that swapping any two of them changes the sign.\nSkip: the exercises, the long proofs, 1.1.5, 1.1.7 and 1.3.2. This book is dense, and slow reading is normal.\n\n\n\n5. “DFT in a nutshell” (½ hour)\nK. Burke and L. O. Wagner, International Journal of Quantum Chemistry 113, 96–101 (2013). doi.org/10.1002/qua.24259. The authors’ group also links a copy on its Learn DFT page.\n\nWhy it matters: it is a six-page map of DFT, which we reach near the end of the spring.\nLook for: Figure 1, the energy of a molecule as its bond is stretched. Then find the main idea of DFT: use the electron density (how likely you are to find an electron at each place) instead of the full wavefunction.\nSkip: the equations and the questions in the footnotes. Read it once, like a magazine article. We will come back to it.\n\n\n\n\n\n\n\nNoteIf an article asks you to pay\n\n\n\nDo not pay. Use your university library’s website, or ask your supervisor.",
+    "crumbs": [
+      "Stretching H₂",
+      "Holiday guide"
+    ]
+  },
+  {
+    "objectID": "holiday-guide.html#no-ai-for-this-first-part",
+    "href": "holiday-guide.html#no-ai-for-this-first-part",
+    "title": "Holiday guide",
+    "section": "No AI for this first part",
+    "text": "No AI for this first part\nPlease do not use AI tools for this guide or for the first part of the project. That means no chatbots, no AI summaries, and no AI help with code.\nThe reason is simple. You learn these ideas by being confused for a while and then finding your way out. If a tool does that for you, you get the answer but not the skill. Later you will need that skill to tell when a computer, or an AI, is wrong. Books, videos, ordinary web searches and questions to people are all fine.\nIn fairness, this site was drafted with AI help. The people who made it must be able to check it, and we want you to be able to do that too.",
+    "crumbs": [
+      "Stretching H₂",
+      "Holiday guide"
+    ]
+  },
+  {
+    "objectID": "holiday-guide.html#your-one-page",
+    "href": "holiday-guide.html#your-one-page",
+    "title": "Holiday guide",
+    "section": "Your one page",
+    "text": "Your one page\nWhen you finish, write one page in your own words, with three short parts:\n\nWhat I understood. Choose two or three ideas and explain them as you would to a friend.\nWhat I did not understand. Be specific: “I got lost at the part about…” is perfect.\nThree questions. Any size. Simple ones are welcome.\n\nDo not polish it, and do not hide the gaps: they tell us where to start. Bring the page to our first meeting in January.\nEnjoy the break, and take real days off too.",
+    "crumbs": [
+      "Stretching H₂",
+      "Holiday guide"
+    ]
+  }
+]

@@ -1,3 +1,53 @@
-/* Comfortable line length and spacing for reading */
+/* Reading comfort */
 main { line-height: 1.65; }
 figure img { max-width: 100%; height: auto; }
+/* The drawings have dark labels: give them a light background in dark mode */
+body.quarto-dark main figure img { background: #ffffff; border-radius: 6px; padding: 0.5rem; }
+
+/* Look shared with the P-Chem textbooks (peverati.github.io/pchem2) */
+/* Captions with WCAG AA contrast */
+.figure-caption, figcaption, .table-caption { color: #595959; }
+/* Wide display equations scroll instead of being cut off */
+span.math.display { display: block; max-width: 100%; }
+mjx-container[display="true"] { display: block; max-width: 100%; min-width: 0 !important; overflow-x: auto; overflow-y: hidden; }
+/* Dark mode: keep captions readable */
+body.quarto-dark .figure-caption, body.quarto-dark figcaption, body.quarto-dark .table-caption { color: #b8b8b8; }
+
+/* let the breadcrumb shrink in the narrow top bar */
+.quarto-secondary-nav .container-fluid > nav, .quarto-secondary-nav .container-fluid > a.flex-grow-1 { min-width: 0; overflow: hidden; }
+/* Narrow screens: keep the sidebar (and the chapter arrows) inside the screen, wrap long titles */
+@media (max-width: 991.98px) {
+  #quarto-sidebar { max-width: 100vw; overflow-x: hidden; }
+  #quarto-sidebar .sidebar-item-container > a, #quarto-sidebar .sidebar-title, .sidebar-chapter-toc a { white-space: normal; }
+}
+/* Scrolling inside the sidebar never scrolls the page behind it (and vice versa) */
+#quarto-sidebar { overscroll-behavior: contain; }
+
+/* Top bar: same background as the page (so each logo version keeps its intended contrast), larger logo */
+body.quarto-light #quarto-header .navbar { background-color: #ffffff !important; border-bottom: 1px solid #dee2e6; }
+body.quarto-dark #quarto-header .navbar { background-color: #222222 !important; border-bottom: 1px solid #444444; }
+body.quarto-light #quarto-header .navbar, body.quarto-light #quarto-header .navbar .nav-link, body.quarto-light #quarto-header .navbar .menu-text,
+body.quarto-light #quarto-header .navbar .quarto-navigation-tool, body.quarto-light #quarto-header .navbar .navbar-toggler { color: #212529 !important; }
+body.quarto-dark #quarto-header .navbar, body.quarto-dark #quarto-header .navbar .nav-link, body.quarto-dark #quarto-header .navbar .menu-text,
+body.quarto-dark #quarto-header .navbar .quarto-navigation-tool, body.quarto-dark #quarto-header .navbar .navbar-toggler { color: #e8e8e8 !important; }
+#quarto-header .navbar .nav-link .menu-text { font-size: 1.2rem; font-weight: 500; }
+#quarto-header .navbar-logo { max-height: 46px; height: 46px; width: auto; }
+/* Logo at the far right of the top bar (after the GitHub, PDF, and dark-mode buttons) */
+#quarto-header .navbar-container { display: flex; flex-wrap: nowrap; }
+#quarto-header .navbar-brand-container { order: 999; margin-left: 0.75rem !important; margin-right: 0 !important; }
+#quarto-header .navbar-collapse { order: 1; }
+#quarto-header .navbar-toggler { order: 0; }
+@media (max-width: 991.98px) {
+  #quarto-header .navbar-brand-container { margin-left: auto !important; }
+}
+
+/* Top bar order (no hamburger menu): title | bug | GitHub, PDF, dark mode | logo.
+   On narrow windows the title is dropped and the icons stay at the right. */
+#quarto-header .navbar-container { display: flex; flex-wrap: nowrap; justify-content: flex-start; }
+#quarto-header .navbar-nav.me-auto { order: 1 !important; flex-grow: 1; }
+#quarto-header .navbar-nav.ms-auto { order: 2 !important; margin-left: auto !important; flex-direction: row; }
+#quarto-header .quarto-navbar-tools { order: 3 !important; }
+#quarto-header .navbar-brand-container { order: 4 !important; margin-left: 0.75rem !important; margin-right: 0 !important; }
+@media (max-width: 991.98px) {
+  #quarto-header .navbar-nav.me-auto { display: none !important; }
+}
