@@ -1,0 +1,262 @@
+---
+title: "Step 1: Set up your Mac"
+---
+
+*Last updated: 2026-12-21 19:34*
+
+**You are here:** weeks 1–2, step 1 of 4. The question of the semester is [why H₂ breaks symmetry in Hartree–Fock, and whether DFT does the same](index.qmd#the-question-of-the-semester). To see the puzzle with your own eyes, you first need a computer that can do the calculation.
+
+**Time:** about 2½ hours. **At the end you have:** a folder where quantum chemistry runs, and a safe way to keep your work.
+
+## Why it matters
+
+Good results come from a setup you trust. If you know that the tools work, then a strange result later is about the chemistry and not about the computer.
+
+::: {.callout-important}
+## No AI in this part
+Please do the whole of weeks 1–2 without chatbots or AI code help. The [reason is here](holiday-guide.qmd#no-ai-for-this-first-part). Error messages, web searches, documentation and people are all fine.
+:::
+
+There are many ways to set up Python. Use this one, even if you know another, so that we can help you quickly. It does not touch any Python you already have.
+
+## 1. Meet the terminal (20 minutes)
+
+The **terminal** is a window where you type commands instead of clicking. Press `Cmd` + `Space`, type `Terminal`, and press `Return`.
+
+Type each line below, press `Return`, and look at what happens.
+
+```bash
+pwd
+```
+
+This prints the folder you are in. At the start it is your **home folder**, something like `/Users/yourname`.
+
+```bash
+ls
+```
+
+This lists what is in the folder. You should recognise `Desktop` and `Documents`.
+
+```bash
+mkdir h2-puzzle
+```
+
+This makes a new folder called `h2-puzzle`. All your work will live there.
+
+```bash
+cd h2-puzzle
+```
+
+This moves you into the folder. (`cd ..` moves you back up.)
+
+**How to know it worked:** `pwd` now ends in `/h2-puzzle`.
+
+::: {.callout-tip collapse="true"}
+## If something goes wrong
+- **"No such file or directory":** check the spelling. Then type `cd` alone, which always takes you home, and try again.
+- **"File exists":** you already made the folder. Go on to `cd h2-puzzle`.
+- **The terminal seems stuck:** press `Ctrl` + `C`. This stops the running command.
+- **Less typing:** the up arrow brings back your last command, and `Tab` completes a name.
+:::
+
+## 2. Get git (20 minutes, mostly waiting)
+
+**Git** keeps a history of your work, like save points in a game. Check whether your Mac has it:
+
+```bash
+git --version
+```
+
+If a window asks to install the **command line developer tools**, click *Install* and wait until it finishes. Then run the command again.
+
+**How to know it worked:** you see a line such as `git version 2.50.1`. Your number can be different.
+
+::: {.callout-tip collapse="true"}
+## If something goes wrong
+- **No window appears, only an error:** run `xcode-select --install`.
+- **It takes very long:** ten to thirty minutes can be normal. Go on with part 3 while you wait.
+:::
+
+Now tell git who you are. Use your own name and email, and keep the quotation marks.
+
+```bash
+git config --global user.name "Your Name"
+```
+
+```bash
+git config --global user.email "you@example.edu"
+```
+
+These commands print nothing. In the terminal, silence usually means success. Git writes your name on each save point. Everything stays on your Mac.
+
+## 3. Get uv (10 minutes)
+
+**uv** is a free tool that installs Python, and the packages you need, inside one folder.
+
+```bash
+curl -LsSf https://astral.sh/uv/0.14.0/install.sh | sh
+```
+
+This downloads the installer from the makers of uv and runs it. Run commands like this only when you trust where they come from. The [uv documentation](https://docs.astral.sh/uv/getting-started/installation/) describes the same method.
+
+**Now close the terminal window and open a new one.** The terminal only notices new tools when it starts. Then check:
+
+```bash
+uv --version
+```
+
+**How to know it worked:** you see `uv 0.14.0`, perhaps with more text after it.
+
+::: {.callout-tip collapse="true"}
+## If something goes wrong
+- **"command not found: uv":** did you open a *new* window? If you did, restart the Mac and try once more.
+- **"Could not resolve host":** you are offline, or the network blocks the download. Try another network.
+:::
+
+## 4. Build the environment (20 minutes)
+
+An **environment** is a private set of Python and packages for one project. Go back to your folder first:
+
+```bash
+cd ~/h2-puzzle
+```
+
+The `~` means your home folder. Now run these four commands, one at a time.
+
+```bash
+git init -b main
+```
+
+```bash
+uv init --bare --python 3.13
+```
+
+```bash
+uv python pin 3.13
+```
+
+```bash
+uv add pyscf==2.15.0 numpy==2.5.5 scipy==1.18.1 matplotlib==3.11.2 h5py==3.16.0
+```
+
+The first starts the git history. The next two choose Python 3.13. The last one installs the packages, and may take a few minutes:
+
+- **PySCF** does the quantum chemistry.
+- **NumPy** handles lists of numbers.
+- **Matplotlib** draws plots.
+- **SciPy** and **h5py** are helpers that PySCF needs.
+
+The numbers after `==` are the exact versions tested for this course. Please keep them.
+
+**How to know it worked:** `uv run python --version` prints `Python 3.13` followed by a dot and one more number.
+
+::: {.callout-tip collapse="true"}
+## If something goes wrong
+- **"Project is already initialized":** fine, you ran the command twice. Go on.
+- **"No solution found", or a long error while "building" something:** copy the exact message into your notes. Check that `cat .python-version` prints `3.13`. If it does and the error stays, send the message to your supervisor and do not lose an evening on it.
+- **You think the folder is spoiled:** make a new one with another name, such as `h2-puzzle-2`, and repeat part 4 there. Nothing is lost.
+:::
+
+## 5. Get the editor (20 minutes)
+
+You will write your programs in **Visual Studio Code** (VS Code), a free text editor. Download it from [code.visualstudio.com](https://code.visualstudio.com/), and drag it into your Applications folder.
+
+1. Open VS Code. Skip any offer to sign in.
+2. **Turn the AI off.** Press `Cmd` + `,` to open the settings. Search for `disableAIFeatures` and tick the box.
+3. Choose *File → Open Folder…* and open `h2-puzzle` in your home folder. If VS Code asks whether you trust the authors, say yes: the author is you.
+4. Choose *Terminal → New Terminal*. A terminal opens inside VS Code, already in the right folder. Use this one from now on.
+
+**How to know it worked:** `pwd` in the VS Code terminal ends in `/h2-puzzle`, and no grey text appears by itself when you type in a file.
+
+If VS Code offers to install extensions, say no for now. You do not need them.
+
+## 6. Test everything (20 minutes)
+
+In VS Code choose *File → New Text File*, type or paste this, and save it as `check_setup.py`. Save it inside `h2-puzzle`.
+
+```{.python filename="check_setup.py"}
+import matplotlib.pyplot as plt
+import numpy as np
+import pyscf
+
+print("PySCF", pyscf.__version__)
+print("NumPy", np.__version__)
+
+x = np.linspace(0, 3, 50)
+plt.plot(x, (x - 1)**2)
+plt.xlabel("$x$")
+plt.ylabel("$(x-1)^2$")
+plt.savefig("check_setup.png", dpi=200)
+print("Plot saved")
+```
+
+Run it in the VS Code terminal:
+
+```bash
+uv run python check_setup.py
+```
+
+`uv run` means "use this folder's environment". Put it in front of every Python command in this project.
+
+**How to know it worked:** you see the three lines below, and a new file `check_setup.png` appears in the list on the left. Click it to see a curve with its lowest point at 1.
+
+```text
+PySCF 2.15.0
+NumPy 2.5.5
+Plot saved
+```
+
+::: {.callout-tip collapse="true"}
+## If something goes wrong
+- **"No module named pyscf":** you probably forgot `uv run`.
+- **"can't open file":** the terminal is in another folder, or the file is not saved. Check with `pwd` and `ls`.
+- **"SyntaxError":** Python points at the line where it got lost. The mistake is often one line *above*.
+- **Matplotlib is "building the font cache":** this happens once. Wait a minute.
+:::
+
+## 7. Your first save point (20 minutes)
+
+Some files should not go into the history. Make a new file called `.gitignore` (the dot matters) with these three lines:
+
+```{.text filename=".gitignore"}
+.venv/
+.DS_Store
+__pycache__/
+```
+
+Then make a file `notes.md`. This is your **lab notebook**. Write today's date, what you did, and anything that confused you. Now save it all in git:
+
+```bash
+git status
+```
+
+```bash
+git add .
+```
+
+```bash
+git commit -m "Set up the project"
+```
+
+`git status` shows what is new. `git add .` chooses everything in the folder. `git commit` makes the save point, with a short message for your future self.
+
+**How to know it worked:** `git log --oneline` shows one line with your message, and `git status` says `nothing to commit, working tree clean`.
+
+::: {.callout-tip collapse="true"}
+## If something goes wrong
+- **"Please tell me who you are":** repeat the two `git config` commands from part 2.
+- **The screen fills with text and a `:` or `(END)`:** press `q` to leave.
+- **You are in a strange editor after `git commit`:** you forgot `-m "…"`. Type `:q!`, press `Return`, and try again.
+:::
+
+**The habit:** after each step that works, run `git add .` and `git commit -m "what I did"`. Two lines, ten seconds. Then you can never lose more than one step.
+
+## For the weekly meeting
+
+Be ready to answer aloud, without notes:
+
+1. What is an environment, and why do we not simply use any Python on the Mac?
+2. What does `uv run python check_setup.py` do, word by word?
+3. What does a git commit give you that saving a file does not?
+
+Next: [your first calculation](step-2-first-calculation.qmd).

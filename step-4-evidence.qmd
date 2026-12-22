@@ -1,0 +1,132 @@
+---
+title: "Step 4: Look at the evidence"
+---
+
+*Last updated: 2026-12-21 19:34*
+
+**You are here:** weeks 1–2, step 4 of 4. The question of the semester is [why H₂ breaks symmetry in Hartree–Fock, and whether DFT does the same](index.qmd#the-question-of-the-semester). You have the curves. Now you describe them so carefully that nobody can doubt what you saw.
+
+**Time:** about 3½ hours, with your notes for the meeting. **At the end you have:** two good figures, one small table and half a page of text.
+
+## Why it matters
+
+Before anyone can explain a strange result, they must know that it is real. Is it still there with smaller steps? With another basis set? This is what scientists do before they build a theory.
+
+**You do not need to explain anything yet.** The theory starts in week 3. For now, be a good witness.
+
+*Reminder: no AI in this part. Your own rough words are better than smooth borrowed ones.*
+
+Make a copy of your program called `evidence.py`, so that `curve.py` stays as it is:
+
+```bash
+cp curve.py evidence.py
+```
+
+## Part A: compare the curves (45 minutes)
+
+Make one clean figure with three curves: RHF, FCI and the UHF that started from your pushed guess. Leave out the UHF with the default start.
+
+Then make a second version that zooms in on the region where RHF and UHF separate. Choose the limits yourself:
+
+```python
+plt.xlim(left, right)
+plt.ylim(bottom, top)
+```
+
+Replace the four words with numbers.
+
+Describe what you see in `notes.md`, one sentence for each:
+
+- short distances, near the bond length
+- the region where the curves separate
+- very long distances
+
+**How to know it is right:** at every distance, the FCI energy is the lowest and the RHF energy is the highest, or equal to the UHF one. If two curves cross, something is wrong.
+
+## Part B: a second witness (45 minutes)
+
+Energy is not the only thing you can look at. PySCF can also report a number about the spins of the two electrons. It is written $\langle S^2 \rangle$ and we say "S squared". For the true ground state of H₂, in which the two spins cancel perfectly, it is exactly 0 at every distance.
+
+After a UHF calculation has run, you get it like this:
+
+```python
+s2, _ = mf.spin_square()
+```
+
+Here `mf` is your UHF calculation with the pushed guess. Collect `s2` in a list inside your loop, and plot it against the distance in a **new** figure. Start the new figure with `plt.figure()`, and save it with another file name. The label for the vertical axis is
+
+```python
+plt.ylabel(r"$\langle S^2 \rangle$")
+```
+
+It has no unit, so there is nothing to divide by.
+
+**How to know it is right:** at $R = 1.4\,a_0$ the value is 0. A tiny number such as `1e-12` or `-3e-15` also counts as 0. Your curve never goes above 2.
+
+Put this figure under the energy figure. Do they tell the same story?
+
+## Part C: where do the curves separate? (45 minutes)
+
+Look for the distance where UHF leaves RHF. "About there" is not enough, so you need a **rule**. For example: *the first distance at which UHF is lower than RHF by more than some small amount*. Or a rule that uses $\langle S^2 \rangle$. Choose one, and write it down with its number.
+
+1. Use your rule with the steps of 0.2 that you have.
+2. Now use smaller steps, but only near the interesting region. The three numbers in `np.arange(start, stop, step)` are yours to choose. Try a step of 0.05, and then 0.02.
+3. After every calculation, check that it converged. `mf.converged` should be `True`. If it is not, do not trust that point.
+
+**How to know it is right:** as the steps get smaller, your answer settles down. The step size tells you how well you know it: with steps of 0.2 you cannot claim two decimals.
+
+::: {.callout-tip collapse="true"}
+## Hint: let the computer apply your rule
+Turn your lists into arrays, and look at the numbers side by side:
+
+```python
+difference = np.array(rhf_energies) - np.array(uhf_energies)
+for R, d in zip(distances, difference):
+    print(f"{R:.2f}  {d:.8f}")
+```
+
+Use your own names for the lists. Try your rule with two different small amounts. Does the answer move?
+:::
+
+## Part D: does the basis set matter? (30 minutes)
+
+Repeat part C with the basis sets `sto-3g` and `cc-pvtz`. Copy this table into `notes.md` and fill it in.
+
+| Basis set | Step size | Distance where UHF leaves RHF | Lowest FCI energy |
+|:--|:--|:--|:--|
+| `sto-3g` | | | |
+| `cc-pvdz` | | | |
+| `cc-pvtz` | | | |
+
+For the last column, use a range of distances that includes the bond length.
+
+Which column changes most? Which feature is there in every basis set?
+
+**How to know it is right:** a larger basis set gives a lower FCI energy. All your runs should still finish in less than about a minute.
+
+::: {.callout-tip collapse="true"}
+## Hint: change the basis set in one place
+Give your function a second input: `def make_molecule(R, basis):`, and write `basis=basis` inside it. Then you can call `make_molecule(R, "sto-3g")`.
+:::
+
+## Part E: half a page (45 minutes)
+
+Write half a page in `notes.md` with three short parts:
+
+1. **What I saw.** Only facts, with numbers and units.
+2. **How sure I am.** What you checked, and what you did not check.
+3. **What puzzles me.** Your own questions. We will use them in week 3.
+
+If you find yourself writing "because…", stop. Move that sentence to part 3 and turn it into a question.
+
+Make your last save point: `git add .` and then `git commit -m "Evidence for the puzzle"`.
+
+## For the weekly meeting
+
+Bring your two figures, the table and the half page.
+
+1. Tell the story of the plot in one minute, as if to a friend who knows no quantum chemistry.
+2. Where do the curves separate? How do you know, and how sure are you?
+3. What changed when you changed the basis set, and what did not?
+
+**Well done.** You have now seen, with your own program, the puzzle that this whole project is about. From week 3 we open the box and find out where it comes from. The [semester roadmap](roadmap.qmd) shows the way.

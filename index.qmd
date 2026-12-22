@@ -2,7 +2,7 @@
 title: "Stretching H₂"
 ---
 
-*Last updated: 2026-12-21 19:14*
+*Last updated: 2026-12-21 19:34*
 
 Take the simplest molecule there is, H₂: two hydrogen atoms and two electrons. Pull the atoms apart, slowly, until the bond is gone. What happens to the electrons along the way?
 
@@ -26,6 +26,7 @@ DFT means **density functional theory**. It is the approximate method that chemi
 
 - **Start with the [holiday guide](holiday-guide.qmd).** It is light reading for the break.
 - **The [semester roadmap](roadmap.qmd)** shows the whole journey on one page.
+- **Weeks 1–2** have four steps, starting with [setting up your Mac](step-1-setup.qmd).
 - **New pages appear as we go.** You only see what you need next.
 - **Each page shows when it was last updated,** just under the title.
 

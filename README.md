@@ -1,6 +1,6 @@
 # Stretching H₂
 
-*Last updated: 2026-12-21 19:25*
+*Last updated: 2026-12-21 19:34*
 
 Source of the course website <https://peverati.github.io/symmetry-breaking>: a guided introduction to symmetry breaking in Hartree–Fock and density functional theory.
 

@@ -1,0 +1,221 @@
+---
+title: "Step 3: Stretch the bond"
+---
+
+*Last updated: 2026-12-21 19:34*
+
+**You are here:** weeks 1–2, step 3 of 4. The question of the semester is [why H₂ breaks symmetry in Hartree–Fock, and whether DFT does the same](index.qmd#the-question-of-the-semester). Today you pull the atoms apart and meet the puzzle yourself.
+
+**Time:** about 4½ hours, over two weeks. Part A belongs to week 1; parts B and C belong to week 2. **At the end you have:** three energy curves on one plot.
+
+## Why it matters
+
+You have read that Hartree–Fock and the exact answer behave differently when H₂ is stretched. Reading is not seeing. This plot is the starting point of the whole project, and it should be *yours*.
+
+*Reminder: no AI in this part. You write the loop. If you are stuck for 15 minutes, write down the question, take a break, and bring it to the meeting.*
+
+## Part A: the RHF curve (2 hours, week 1)
+
+You want the RHF energy at many distances, from 0.8 to 8 bohr. In step 2 you changed the distance by hand. Now a **loop** does it for you.
+
+Make a new file `curve.py` and start with this:
+
+```{.python filename="curve.py"}
+import matplotlib.pyplot as plt
+import numpy as np
+from pyscf import gto, scf
+
+
+def make_molecule(R):
+    """Return H2 with the atoms R bohr apart."""
+    return gto.M(
+        atom=f"H 0 0 0; H 0 0 {R}",
+        unit="Bohr",
+        basis="cc-pvdz",
+        verbose=0,
+    )
+
+
+distances = np.arange(0.8, 8.1, 0.2)
+rhf_energies = []
+
+for R in distances:
+    # Your turn. For each distance:
+    #   1. make the molecule
+    #   2. set up RHF for it
+    #   3. run it and keep the energy
+    #   4. add the energy to the list rhf_energies
+    pass
+```
+
+Two things may be new. The `f` before the quotation marks lets you put the value of `R` inside the text. And `verbose=0` keeps PySCF quiet, because you do not want 37 long outputs.
+
+Replace the comments and the word `pass` with your own four lines. Everything you need is in `first.py`.
+
+::: {.callout-tip collapse="true"}
+## Hint, if the loop does not come
+- Line 1 calls the function above: `mol = make_molecule(R)`.
+- Lines 2 and 3 are in `first.py`, almost unchanged.
+- To add something to the end of a list, use `.append(...)`.
+- All four lines start with the same number of spaces.
+:::
+
+Before you plot, look at the numbers. Add this at the end, with no spaces in front:
+
+```python
+print(len(distances), len(rhf_energies))
+print(rhf_energies[:4])
+```
+
+NumPy may write `np.float64(...)` around each number; ignore that. The two lengths must be the same: 37. The fourth energy belongs to $R = 1.4\,a_0$. You know what it should be from step 2.
+
+Now add the plot:
+
+```python
+plt.plot(distances, rhf_energies, label="RHF")
+plt.xlabel(r"$R/a_0$")
+plt.ylabel(r"$E/E_\mathrm{h}$")
+plt.legend()
+plt.savefig("curve.png", dpi=200)
+```
+
+The labels say "quantity divided by unit", so the axes show pure numbers. The dollar signs make Matplotlib write the symbols as maths. We label every plot in this project like this.
+
+**How to know it is right:**
+
+- The curve is smooth, with no jumps or spikes.
+- It has one lowest point, close to 1.4.
+- It rises steeply on the left and slowly on the right.
+
+::: {.callout-tip collapse="true"}
+## If something goes wrong
+- **"x and y must have same first dimension":** the two lists have different lengths. Is `append` inside the loop?
+- **"IndentationError":** the lines inside the loop must line up.
+- **The curve is flat:** do you use `R` inside the loop, or did a fixed 1.4 stay behind?
+- **The plot shows old curves or nothing:** check that `savefig` comes *after* all the `plot` lines.
+:::
+
+One thing to think about. When the atoms are very far apart, you have two separate hydrogen atoms, and the exact energy of one hydrogen atom is $-0.5\,E_\mathrm{h}$. Where *should* the curve end? Where does yours go? Write it in your notes.
+
+Commit your work: `git add .` and then `git commit -m "RHF curve of H2"`.
+
+**This is the end of week 1.** Bring `curve.png` to the meeting.
+
+### For the meeting of week 1 {.unnumbered}
+
+1. Explain your loop line by line.
+2. Where is the lowest point, and what does it mean for the molecule?
+3. What is strange about the right-hand end of the curve?
+
+## Part B: the exact curve (45 minutes, week 2)
+
+For a molecule with only two electrons, a computer can find the best answer possible in a given basis set. The method is called **full configuration interaction** (FCI). "Exact" on this site means FCI: exact *for that basis set*. We use it as our judge.
+
+FCI starts from a finished RHF calculation. Add `fci` to your import line:
+
+```python
+from pyscf import fci, gto, scf
+```
+
+Then, inside your loop and after the RHF calculation has run:
+
+```python
+e_fci, _ = fci.FCI(mf).kernel()
+```
+
+Here `mf` is your RHF calculation; use your own name if you chose another. FCI gives back two things, the energy and the wavefunction. We only want the first, and `_` is the usual name for something we do not need.
+
+You need a second list, a second `append`, and a second `plt.plot` line with its own label.
+
+**How to know it is right:**
+
+- The FCI curve is never above the RHF curve. This is the variation principle from your holiday reading.
+- Far to the right, the FCI curve becomes flat, close to $-1\,E_\mathrm{h}$. You can now say why that number makes sense.
+
+Look at the two curves together, and commit.
+
+## Part C: a freer Hartree–Fock (1¾ hours, week 2)
+
+RHF describes both electrons in the same way, because we told it to. There is also **unrestricted** Hartree–Fock (UHF). It *may* give the two electrons different descriptions, if that lowers the energy. One electron has spin up and the other spin down, and UHF handles each of them separately.
+
+In PySCF the change is tiny: write `scf.UHF` instead of `scf.RHF`. Add a third calculation to your loop, a third list, and a third curve. Draw this one with a dashed line, `linestyle="--"`, and put it last.
+
+**How to know it is right:** this time you decide. Put your plot next to the [puzzle on the home page](index.qmd#the-puzzle). Does your plot show what that page describes?
+
+Take at least 15 minutes. Look at the plot, and print the numbers too. Then write three sentences in `notes.md`:
+
+1. What did I expect to see?
+2. What do I see?
+3. What could be the reason? List at least two ideas, even silly ones.
+
+Commit **before** you go on. An honest record of a surprise is worth keeping.
+
+::: {.callout-note collapse="true"}
+## Open this after you have written your three sentences
+
+If your UHF curve lies exactly on top of your RHF curve, you made no mistake. Your code is fine. And yet the home page is also right. How can both be true?
+
+**Go back to the `cycle=` lines of step 2.** Hartree–Fock starts from a guess and improves it until it stops changing. So the answer can depend on where it starts. A ball that rolls downhill stops in *a* valley, and a ball placed exactly on the top of a smooth hill does not roll at all.
+
+**So look at the guess.** Make a new file `guess.py`. It shows how much of each electron the starting guess puts on each atom. You do not need to understand the function `share` yet.
+
+```{.python filename="guess.py"}
+from pyscf import gto, scf
+
+mol = gto.M(
+    atom="H 0 0 0; H 0 0 4.0", unit="Bohr", basis="cc-pvdz", verbose=0
+)
+mf = scf.UHF(mol)
+n = mol.nao // 2  # number of basis functions on each atom
+
+
+def share(table):
+    """Amount of one electron on atom 1 and on atom 2."""
+    amounts = (table * mf.get_ovlp()).sum(axis=1)
+    return f"atom 1: {amounts[:n].sum():.2f}   atom 2: {amounts[n:].sum():.2f}"
+
+
+guess = mf.get_init_guess()
+print("spin up:  ", share(guess[0]))
+print("spin down:", share(guess[1]))
+```
+
+`guess` holds two tables of numbers: `guess[0]` for the spin-up electron, and `guess[1]` for the spin-down electron. In each table, the first `n` rows and columns belong to atom 1, and the others belong to atom 2.
+
+**Look at the four numbers before you read on.** Does this guess prefer one atom for one electron?
+
+**Now give it a push.** Make a guess that is *not* balanced: spin up mostly on atom 1, spin down mostly on atom 2. We do it by setting part of each table to zero. The first line is given. Write the second.
+
+```python
+guess[0][n:, n:] = 0  # take the spin-up electron away from atom 2
+# your line: take the spin-down electron away from atom 1
+
+print("spin up:  ", share(guess[0]))
+print("spin down:", share(guess[1]))
+
+energy = mf.kernel(guess)
+print("UHF energy:", energy)
+```
+
+`mf.kernel(guess)` starts from *your* guess. The numbers do not have to add up to one electron: it is only a starting point, and PySCF repairs it.
+
+**How to know it is right:** your new guess has one clearly larger number for spin up, on atom 1, and one for spin down, on atom 2. Then compare the energy with your old UHF energy at $R = 4.0\,a_0$. If they are the same, check your new line: it should be the mirror image of the first.
+
+**Finally, put it into `curve.py`.** Use the pushed guess at *every* distance, and keep the old UHF curve too, with the label "UHF, default start". Now look at the plot again.
+
+What to remember: **"converged" means that the answer stopped changing. It does not mean that it is the lowest answer.**
+
+**One more question for the meeting:** the same method, the same molecule and the same distance can give two different energies. How? And does the push change the answer at *every* distance?
+:::
+
+Commit your final version.
+
+## For the weekly meeting
+
+1. Why do we trust FCI as the judge, and what does "exact" mean on this site?
+2. What is the difference between RHF and UHF, in your own words?
+3. What did you expect in part C, what did you see, and which reasons did you write down?
+
+The box in part C ends with one more question.
+
+Next: [look at the evidence](step-4-evidence.qmd).

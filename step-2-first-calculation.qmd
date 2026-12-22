@@ -1,0 +1,112 @@
+---
+title: "Step 2: Your first calculation"
+---
+
+*Last updated: 2026-12-21 19:34*
+
+**You are here:** weeks 1–2, step 2 of 4. The question of the semester is [why H₂ breaks symmetry in Hartree–Fock, and whether DFT does the same](index.qmd#the-question-of-the-semester). Before you stretch H₂, you look at it once, standing still.
+
+**Time:** about 1½ hours. **At the end you can:** get the energy of H₂ at one distance, and say what each line of the program does.
+
+## Why it matters
+
+A curve is only many single points. If you understand one point, you understand them all. If one point is wrong, the whole curve is wrong too.
+
+*Reminder: no AI in this part. Type the code yourself; your fingers learn too.*
+
+## Two units to know
+
+Quantum chemistry has its own units, called **atomic units**.
+
+- **Distance** is measured in **bohr**, written $a_0$. One bohr is about 0.529 Å.
+- **Energy** is measured in **hartree**, written $E_\mathrm{h}$. One hartree is about 2625 kJ/mol, which is a lot of energy.
+
+The bond in H₂ is about $1.4\,a_0$ long, so we start there.
+
+## Run it
+
+Make a new file `first.py`:
+
+```{.python filename="first.py"}
+from pyscf import gto, scf
+
+mol = gto.M(
+    atom="H 0 0 0; H 0 0 1.4",
+    unit="Bohr",
+    basis="cc-pvdz",
+    verbose=4,
+)
+
+mf = scf.RHF(mol)
+energy = mf.kernel()
+
+print("RHF energy:", energy)
+```
+
+```bash
+uv run python first.py
+```
+
+What the program says, piece by piece:
+
+- `gto.M(...)` describes the molecule. Each atom has a name and three coordinates, *x*, *y* and *z*. Here the second atom is 1.4 away from the first along *z*.
+- `unit="Bohr"` says how to read those coordinates.
+- `verbose=4` asks PySCF to talk a lot. Later we will ask it to be quiet.
+- `scf.RHF(mol)` chooses the method: Hartree–Fock in its **restricted** form (RHF). "Restricted" means that both electrons must be described in the same way.
+- `mf.kernel()` is the button. It runs the calculation and gives back the energy.
+
+**What is a basis set?** A computer cannot store any shape it likes for an electron, so it builds the shape by adding up a fixed set of simple functions, called the **basis set**. A larger set can build better shapes but costs more time; `cc-pvdz` is a small, sensible one.
+
+## Read the output
+
+There is a lot of text, and you can ignore most of it. Find these four things.
+
+1. **The input, repeated back to you.** Look for the two `H` lines. PySCF shows the positions twice: in ångström (`AA`) and in bohr. Is the distance what you wanted?
+2. **`nuclear repulsion`.** The two nuclei push each other apart. In atomic units this is one divided by the distance. Check it with a calculator.
+3. **The lines that start with `cycle=`.** PySCF starts from a guess and improves it, again and again. Look at how `E` and `delta_E` change.
+4. **`converged SCF energy`.** **Converged** means that the answer has stopped changing.
+
+**How to know it is right:** the last lines should say
+
+```text
+converged SCF energy = -1.12870944897989
+RHF energy: -1.12870944897989
+```
+
+The last few digits may differ. The first eight decimals should not.
+
+::: {.callout-tip collapse="true"}
+## If something goes wrong
+- **Your energy is about −1.02:** PySCF read your distance in ångström. Check `unit="Bohr"`.
+- **"SyntaxError" or "was never closed":** count your brackets and quotation marks.
+- **"Basis … not found":** check the spelling of `cc-pvdz`.
+- **"converged" is missing:** compare your file with the one above, letter by letter.
+:::
+
+## Play with it
+
+Change one thing at a time. Write each result in a small table in `notes.md`: distance, basis set, energy.
+
+1. Change the distance to 1.2 and then to 1.6. Which of the three energies is the lowest?
+2. Go back to 1.4. Change the basis set to `sto-3g` (smaller) and then to `cc-pvtz` (larger). What happens to the energy?
+3. Go back to `cc-pvdz`. **Break it on purpose:** delete the line `unit="Bohr",` and run again. No error appears, but the energy changes. Find the place in the output that tells you why. Then put the line back.
+
+The third one is the important one. **A program can run perfectly and still answer a different question from the one you asked.**
+
+Then make a save point:
+
+```bash
+git add .
+```
+
+```bash
+git commit -m "First H2 calculation"
+```
+
+## For the weekly meeting
+
+1. What goes into the calculation, and what comes out?
+2. What is happening in the `cycle=` lines? What does "converged" mean?
+3. What did PySCF do when you deleted the unit, and how could you notice this if nobody had warned you?
+
+Next: [the curve](step-3-curve.qmd).

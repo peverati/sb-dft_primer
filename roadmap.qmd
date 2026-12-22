@@ -2,7 +2,7 @@
 title: "Semester roadmap"
 ---
 
-*Last updated: 2026-12-21 19:15*
+*Last updated: 2026-12-21 19:34*
 
 This is the whole spring on one page: about 15 weeks, at about 6 hours a week. You do not need to understand every word below yet. Each new term will be explained when we get there.
 
@@ -15,6 +15,8 @@ Everything leads to one question:
 You set up your Mac and stretch H₂ with **PySCF**, a free Python program for quantum chemistry. For now you use it as a black box: you press the button and look at what comes out.
 
 **At the end you can:** run a calculation, and plot the energy of H₂ against bond length for approximate and exact methods.
+
+**Start here:** [step 1, set up your Mac](step-1-setup.qmd).
 
 ## Weeks 3–6: Open the box
 

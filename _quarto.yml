@@ -5,6 +5,10 @@ project:
     - index.qmd
     - holiday-guide.qmd
     - roadmap.qmd
+    - step-1-setup.qmd
+    - step-2-first-calculation.qmd
+    - step-3-curve.qmd
+    - step-4-evidence.qmd
   resources:
     - .nojekyll
 
@@ -45,6 +49,16 @@ website:
         href: holiday-guide.qmd
       - text: "Semester roadmap"
         href: roadmap.qmd
+      - section: "Weeks 1–2: See the puzzle"
+        contents:
+          - text: "1. Set up your Mac"
+            href: step-1-setup.qmd
+          - text: "2. Your first calculation"
+            href: step-2-first-calculation.qmd
+          - text: "3. Stretch the bond"
+            href: step-3-curve.qmd
+          - text: "4. Look at the evidence"
+            href: step-4-evidence.qmd
   page-navigation: true
   page-footer:
     center: "Drafted with AI help · [Peverati research group](https://peverati.github.io)"
