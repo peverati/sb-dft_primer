@@ -1,10 +1,190 @@
 [
   {
+    "objectID": "step-4-evidence.html",
+    "href": "step-4-evidence.html",
+    "title": "Step 4: Look at the evidence",
+    "section": "",
+    "text": "Last updated: 2026-12-21 19:34\nYou are here: weeks 1–2, step 4 of 4. The question of the semester is why H₂ breaks symmetry in Hartree–Fock, and whether DFT does the same. You have the curves. Now you describe them so carefully that nobody can doubt what you saw.\nTime: about 3½ hours, with your notes for the meeting. At the end you have: two good figures, one small table and half a page of text.",
+    "crumbs": [
+      "Stretching H₂",
+      "Weeks 1–2: See the puzzle",
+      "4. Look at the evidence"
+    ]
+  },
+  {
+    "objectID": "step-4-evidence.html#why-it-matters",
+    "href": "step-4-evidence.html#why-it-matters",
+    "title": "Step 4: Look at the evidence",
+    "section": "Why it matters",
+    "text": "Why it matters\nBefore anyone can explain a strange result, they must know that it is real. Is it still there with smaller steps? With another basis set? This is what scientists do before they build a theory.\nYou do not need to explain anything yet. The theory starts in week 3. For now, be a good witness.\nReminder: no AI in this part. Your own rough words are better than smooth borrowed ones.\nMake a copy of your program called evidence.py, so that curve.py stays as it is:\ncp curve.py evidence.py",
+    "crumbs": [
+      "Stretching H₂",
+      "Weeks 1–2: See the puzzle",
+      "4. Look at the evidence"
+    ]
+  },
+  {
+    "objectID": "step-4-evidence.html#part-a-compare-the-curves-45-minutes",
+    "href": "step-4-evidence.html#part-a-compare-the-curves-45-minutes",
+    "title": "Step 4: Look at the evidence",
+    "section": "Part A: compare the curves (45 minutes)",
+    "text": "Part A: compare the curves (45 minutes)\nMake one clean figure with three curves: RHF, FCI and the UHF that started from your pushed guess. Leave out the UHF with the default start.\nThen make a second version that zooms in on the region where RHF and UHF separate. Choose the limits yourself:\nplt.xlim(left, right)\nplt.ylim(bottom, top)\nReplace the four words with numbers.\nDescribe what you see in notes.md, one sentence for each:\n\nshort distances, near the bond length\nthe region where the curves separate\nvery long distances\n\nHow to know it is right: at every distance, the FCI energy is the lowest and the RHF energy is the highest, or equal to the UHF one. If two curves cross, something is wrong.",
+    "crumbs": [
+      "Stretching H₂",
+      "Weeks 1–2: See the puzzle",
+      "4. Look at the evidence"
+    ]
+  },
+  {
+    "objectID": "step-4-evidence.html#part-b-a-second-witness-45-minutes",
+    "href": "step-4-evidence.html#part-b-a-second-witness-45-minutes",
+    "title": "Step 4: Look at the evidence",
+    "section": "Part B: a second witness (45 minutes)",
+    "text": "Part B: a second witness (45 minutes)\nEnergy is not the only thing you can look at. PySCF can also report a number about the spins of the two electrons. It is written \\(\\langle S^2 \\rangle\\) and we say “S squared”. For the true ground state of H₂, in which the two spins cancel perfectly, it is exactly 0 at every distance.\nAfter a UHF calculation has run, you get it like this:\ns2, _ = mf.spin_square()\nHere mf is your UHF calculation with the pushed guess. Collect s2 in a list inside your loop, and plot it against the distance in a new figure. Start the new figure with plt.figure(), and save it with another file name. The label for the vertical axis is\nplt.ylabel(r\"$\\langle S^2 \\rangle$\")\nIt has no unit, so there is nothing to divide by.\nHow to know it is right: at \\(R = 1.4\\,a_0\\) the value is 0. A tiny number such as 1e-12 or -3e-15 also counts as 0. Your curve never goes above 2.\nPut this figure under the energy figure. Do they tell the same story?",
+    "crumbs": [
+      "Stretching H₂",
+      "Weeks 1–2: See the puzzle",
+      "4. Look at the evidence"
+    ]
+  },
+  {
+    "objectID": "step-4-evidence.html#part-c-where-do-the-curves-separate-45-minutes",
+    "href": "step-4-evidence.html#part-c-where-do-the-curves-separate-45-minutes",
+    "title": "Step 4: Look at the evidence",
+    "section": "Part C: where do the curves separate? (45 minutes)",
+    "text": "Part C: where do the curves separate? (45 minutes)\nLook for the distance where UHF leaves RHF. “About there” is not enough, so you need a rule. For example: the first distance at which UHF is lower than RHF by more than some small amount. Or a rule that uses \\(\\langle S^2 \\rangle\\). Choose one, and write it down with its number.\n\nUse your rule with the steps of 0.2 that you have.\nNow use smaller steps, but only near the interesting region. The three numbers in np.arange(start, stop, step) are yours to choose. Try a step of 0.05, and then 0.02.\nAfter every calculation, check that it converged. mf.converged should be True. If it is not, do not trust that point.\n\nHow to know it is right: as the steps get smaller, your answer settles down. The step size tells you how well you know it: with steps of 0.2 you cannot claim two decimals.\n\n\n\n\n\n\nTipHint: let the computer apply your rule\n\n\n\n\n\nTurn your lists into arrays, and look at the numbers side by side:\ndifference = np.array(rhf_energies) - np.array(uhf_energies)\nfor R, d in zip(distances, difference):\n    print(f\"{R:.2f}  {d:.8f}\")\nUse your own names for the lists. Try your rule with two different small amounts. Does the answer move?",
+    "crumbs": [
+      "Stretching H₂",
+      "Weeks 1–2: See the puzzle",
+      "4. Look at the evidence"
+    ]
+  },
+  {
+    "objectID": "step-4-evidence.html#part-d-does-the-basis-set-matter-30-minutes",
+    "href": "step-4-evidence.html#part-d-does-the-basis-set-matter-30-minutes",
+    "title": "Step 4: Look at the evidence",
+    "section": "Part D: does the basis set matter? (30 minutes)",
+    "text": "Part D: does the basis set matter? (30 minutes)\nRepeat part C with the basis sets sto-3g and cc-pvtz. Copy this table into notes.md and fill it in.\n\n\n\n\n\n\n\n\n\nBasis set\nStep size\nDistance where UHF leaves RHF\nLowest FCI energy\n\n\n\n\nsto-3g\n\n\n\n\n\ncc-pvdz\n\n\n\n\n\ncc-pvtz\n\n\n\n\n\n\nFor the last column, use a range of distances that includes the bond length.\nWhich column changes most? Which feature is there in every basis set?\nHow to know it is right: a larger basis set gives a lower FCI energy. All your runs should still finish in less than about a minute.\n\n\n\n\n\n\nTipHint: change the basis set in one place\n\n\n\n\n\nGive your function a second input: def make_molecule(R, basis):, and write basis=basis inside it. Then you can call make_molecule(R, \"sto-3g\").",
+    "crumbs": [
+      "Stretching H₂",
+      "Weeks 1–2: See the puzzle",
+      "4. Look at the evidence"
+    ]
+  },
+  {
+    "objectID": "step-4-evidence.html#part-e-half-a-page-45-minutes",
+    "href": "step-4-evidence.html#part-e-half-a-page-45-minutes",
+    "title": "Step 4: Look at the evidence",
+    "section": "Part E: half a page (45 minutes)",
+    "text": "Part E: half a page (45 minutes)\nWrite half a page in notes.md with three short parts:\n\nWhat I saw. Only facts, with numbers and units.\nHow sure I am. What you checked, and what you did not check.\nWhat puzzles me. Your own questions. We will use them in week 3.\n\nIf you find yourself writing “because…”, stop. Move that sentence to part 3 and turn it into a question.\nMake your last save point: git add . and then git commit -m \"Evidence for the puzzle\".",
+    "crumbs": [
+      "Stretching H₂",
+      "Weeks 1–2: See the puzzle",
+      "4. Look at the evidence"
+    ]
+  },
+  {
+    "objectID": "step-4-evidence.html#for-the-weekly-meeting",
+    "href": "step-4-evidence.html#for-the-weekly-meeting",
+    "title": "Step 4: Look at the evidence",
+    "section": "For the weekly meeting",
+    "text": "For the weekly meeting\nBring your two figures, the table and the half page.\n\nTell the story of the plot in one minute, as if to a friend who knows no quantum chemistry.\nWhere do the curves separate? How do you know, and how sure are you?\nWhat changed when you changed the basis set, and what did not?\n\nWell done. You have now seen, with your own program, the puzzle that this whole project is about. From week 3 we open the box and find out where it comes from. The semester roadmap shows the way.",
+    "crumbs": [
+      "Stretching H₂",
+      "Weeks 1–2: See the puzzle",
+      "4. Look at the evidence"
+    ]
+  },
+  {
+    "objectID": "step-2-first-calculation.html",
+    "href": "step-2-first-calculation.html",
+    "title": "Step 2: Your first calculation",
+    "section": "",
+    "text": "Last updated: 2026-12-21 19:34\nYou are here: weeks 1–2, step 2 of 4. The question of the semester is why H₂ breaks symmetry in Hartree–Fock, and whether DFT does the same. Before you stretch H₂, you look at it once, standing still.\nTime: about 1½ hours. At the end you can: get the energy of H₂ at one distance, and say what each line of the program does.",
+    "crumbs": [
+      "Stretching H₂",
+      "Weeks 1–2: See the puzzle",
+      "2. Your first calculation"
+    ]
+  },
+  {
+    "objectID": "step-2-first-calculation.html#why-it-matters",
+    "href": "step-2-first-calculation.html#why-it-matters",
+    "title": "Step 2: Your first calculation",
+    "section": "Why it matters",
+    "text": "Why it matters\nA curve is only many single points. If you understand one point, you understand them all. If one point is wrong, the whole curve is wrong too.\nReminder: no AI in this part. Type the code yourself; your fingers learn too.",
+    "crumbs": [
+      "Stretching H₂",
+      "Weeks 1–2: See the puzzle",
+      "2. Your first calculation"
+    ]
+  },
+  {
+    "objectID": "step-2-first-calculation.html#two-units-to-know",
+    "href": "step-2-first-calculation.html#two-units-to-know",
+    "title": "Step 2: Your first calculation",
+    "section": "Two units to know",
+    "text": "Two units to know\nQuantum chemistry has its own units, called atomic units.\n\nDistance is measured in bohr, written \\(a_0\\). One bohr is about 0.529 Å.\nEnergy is measured in hartree, written \\(E_\\mathrm{h}\\). One hartree is about 2625 kJ/mol, which is a lot of energy.\n\nThe bond in H₂ is about \\(1.4\\,a_0\\) long, so we start there.",
+    "crumbs": [
+      "Stretching H₂",
+      "Weeks 1–2: See the puzzle",
+      "2. Your first calculation"
+    ]
+  },
+  {
+    "objectID": "step-2-first-calculation.html#run-it",
+    "href": "step-2-first-calculation.html#run-it",
+    "title": "Step 2: Your first calculation",
+    "section": "Run it",
+    "text": "Run it\nMake a new file first.py:\n\n\nfirst.py\n\nfrom pyscf import gto, scf\n\nmol = gto.M(\n    atom=\"H 0 0 0; H 0 0 1.4\",\n    unit=\"Bohr\",\n    basis=\"cc-pvdz\",\n    verbose=4,\n)\n\nmf = scf.RHF(mol)\nenergy = mf.kernel()\n\nprint(\"RHF energy:\", energy)\n\nuv run python first.py\nWhat the program says, piece by piece:\n\ngto.M(...) describes the molecule. Each atom has a name and three coordinates, x, y and z. Here the second atom is 1.4 away from the first along z.\nunit=\"Bohr\" says how to read those coordinates.\nverbose=4 asks PySCF to talk a lot. Later we will ask it to be quiet.\nscf.RHF(mol) chooses the method: Hartree–Fock in its restricted form (RHF). “Restricted” means that both electrons must be described in the same way.\nmf.kernel() is the button. It runs the calculation and gives back the energy.\n\nWhat is a basis set? A computer cannot store any shape it likes for an electron, so it builds the shape by adding up a fixed set of simple functions, called the basis set. A larger set can build better shapes but costs more time; cc-pvdz is a small, sensible one.",
+    "crumbs": [
+      "Stretching H₂",
+      "Weeks 1–2: See the puzzle",
+      "2. Your first calculation"
+    ]
+  },
+  {
+    "objectID": "step-2-first-calculation.html#read-the-output",
+    "href": "step-2-first-calculation.html#read-the-output",
+    "title": "Step 2: Your first calculation",
+    "section": "Read the output",
+    "text": "Read the output\nThere is a lot of text, and you can ignore most of it. Find these four things.\n\nThe input, repeated back to you. Look for the two H lines. PySCF shows the positions twice: in ångström (AA) and in bohr. Is the distance what you wanted?\nnuclear repulsion. The two nuclei push each other apart. In atomic units this is one divided by the distance. Check it with a calculator.\nThe lines that start with cycle=. PySCF starts from a guess and improves it, again and again. Look at how E and delta_E change.\nconverged SCF energy. Converged means that the answer has stopped changing.\n\nHow to know it is right: the last lines should say\nconverged SCF energy = -1.12870944897989\nRHF energy: -1.12870944897989\nThe last few digits may differ. The first eight decimals should not.\n\n\n\n\n\n\nTipIf something goes wrong\n\n\n\n\n\n\nYour energy is about −1.02: PySCF read your distance in ångström. Check unit=\"Bohr\".\n“SyntaxError” or “was never closed”: count your brackets and quotation marks.\n“Basis … not found”: check the spelling of cc-pvdz.\n“converged” is missing: compare your file with the one above, letter by letter.",
+    "crumbs": [
+      "Stretching H₂",
+      "Weeks 1–2: See the puzzle",
+      "2. Your first calculation"
+    ]
+  },
+  {
+    "objectID": "step-2-first-calculation.html#play-with-it",
+    "href": "step-2-first-calculation.html#play-with-it",
+    "title": "Step 2: Your first calculation",
+    "section": "Play with it",
+    "text": "Play with it\nChange one thing at a time. Write each result in a small table in notes.md: distance, basis set, energy.\n\nChange the distance to 1.2 and then to 1.6. Which of the three energies is the lowest?\nGo back to 1.4. Change the basis set to sto-3g (smaller) and then to cc-pvtz (larger). What happens to the energy?\nGo back to cc-pvdz. Break it on purpose: delete the line unit=\"Bohr\", and run again. No error appears, but the energy changes. Find the place in the output that tells you why. Then put the line back.\n\nThe third one is the important one. A program can run perfectly and still answer a different question from the one you asked.\nThen make a save point:\ngit add .\ngit commit -m \"First H2 calculation\"",
+    "crumbs": [
+      "Stretching H₂",
+      "Weeks 1–2: See the puzzle",
+      "2. Your first calculation"
+    ]
+  },
+  {
+    "objectID": "step-2-first-calculation.html#for-the-weekly-meeting",
+    "href": "step-2-first-calculation.html#for-the-weekly-meeting",
+    "title": "Step 2: Your first calculation",
+    "section": "For the weekly meeting",
+    "text": "For the weekly meeting\n\nWhat goes into the calculation, and what comes out?\nWhat is happening in the cycle= lines? What does “converged” mean?\nWhat did PySCF do when you deleted the unit, and how could you notice this if nobody had warned you?\n\nNext: the curve.",
+    "crumbs": [
+      "Stretching H₂",
+      "Weeks 1–2: See the puzzle",
+      "2. Your first calculation"
+    ]
+  },
+  {
     "objectID": "roadmap.html",
     "href": "roadmap.html",
     "title": "Semester roadmap",
     "section": "",
-    "text": "Last updated: 2026-12-21 19:15\nThis is the whole spring on one page: about 15 weeks, at about 6 hours a week. You do not need to understand every word below yet. Each new term will be explained when we get there.\nEverything leads to one question:",
+    "text": "Last updated: 2026-12-21 19:34\nThis is the whole spring on one page: about 15 weeks, at about 6 hours a week. You do not need to understand every word below yet. Each new term will be explained when we get there.\nEverything leads to one question:",
     "crumbs": [
       "Stretching H₂",
       "Semester roadmap"
@@ -15,7 +195,7 @@
     "href": "roadmap.html#weeks-12-see-the-puzzle",
     "title": "Semester roadmap",
     "section": "Weeks 1–2: See the puzzle",
-    "text": "Weeks 1–2: See the puzzle\nYou set up your Mac and stretch H₂ with PySCF, a free Python program for quantum chemistry. For now you use it as a black box: you press the button and look at what comes out.\nAt the end you can: run a calculation, and plot the energy of H₂ against bond length for approximate and exact methods.",
+    "text": "Weeks 1–2: See the puzzle\nYou set up your Mac and stretch H₂ with PySCF, a free Python program for quantum chemistry. For now you use it as a black box: you press the button and look at what comes out.\nAt the end you can: run a calculation, and plot the energy of H₂ against bond length for approximate and exact methods.\nStart here: step 1, set up your Mac.",
     "crumbs": [
       "Stretching H₂",
       "Semester roadmap"
@@ -81,7 +261,7 @@
     "href": "index.html",
     "title": "Stretching H₂",
     "section": "",
-    "text": "Last updated: 2026-12-21 19:14\nTake the simplest molecule there is, H₂: two hydrogen atoms and two electrons. Pull the atoms apart, slowly, until the bond is gone. What happens to the electrons along the way?",
+    "text": "Last updated: 2026-12-21 19:34\nTake the simplest molecule there is, H₂: two hydrogen atoms and two electrons. Pull the atoms apart, slowly, until the bond is gone. What happens to the electrons along the way?",
     "crumbs": [
       "Stretching H₂",
       "Home"
@@ -114,7 +294,7 @@
     "href": "index.html#how-this-site-works",
     "title": "Stretching H₂",
     "section": "How this site works",
-    "text": "How this site works\n\nStart with the holiday guide. It is light reading for the break.\nThe semester roadmap shows the whole journey on one page.\nNew pages appear as we go. You only see what you need next.\nEach page shows when it was last updated, just under the title.\n\nIn this first part of the project you will learn without AI tools. The holiday guide explains why.",
+    "text": "How this site works\n\nStart with the holiday guide. It is light reading for the break.\nThe semester roadmap shows the whole journey on one page.\nWeeks 1–2 have four steps, starting with setting up your Mac.\nNew pages appear as we go. You only see what you need next.\nEach page shows when it was last updated, just under the title.\n\nIn this first part of the project you will learn without AI tools. The holiday guide explains why.",
     "crumbs": [
       "Stretching H₂",
       "Home"
@@ -184,6 +364,198 @@
     "crumbs": [
       "Stretching H₂",
       "Holiday guide"
+    ]
+  },
+  {
+    "objectID": "step-1-setup.html",
+    "href": "step-1-setup.html",
+    "title": "Step 1: Set up your Mac",
+    "section": "",
+    "text": "Last updated: 2026-12-21 19:34\nYou are here: weeks 1–2, step 1 of 4. The question of the semester is why H₂ breaks symmetry in Hartree–Fock, and whether DFT does the same. To see the puzzle with your own eyes, you first need a computer that can do the calculation.\nTime: about 2½ hours. At the end you have: a folder where quantum chemistry runs, and a safe way to keep your work.",
+    "crumbs": [
+      "Stretching H₂",
+      "Weeks 1–2: See the puzzle",
+      "1. Set up your Mac"
+    ]
+  },
+  {
+    "objectID": "step-1-setup.html#why-it-matters",
+    "href": "step-1-setup.html#why-it-matters",
+    "title": "Step 1: Set up your Mac",
+    "section": "Why it matters",
+    "text": "Why it matters\nGood results come from a setup you trust. If you know that the tools work, then a strange result later is about the chemistry and not about the computer.\n\n\n\n\n\n\nImportantNo AI in this part\n\n\n\nPlease do the whole of weeks 1–2 without chatbots or AI code help. The reason is here. Error messages, web searches, documentation and people are all fine.\n\n\nThere are many ways to set up Python. Use this one, even if you know another, so that we can help you quickly. It does not touch any Python you already have.",
+    "crumbs": [
+      "Stretching H₂",
+      "Weeks 1–2: See the puzzle",
+      "1. Set up your Mac"
+    ]
+  },
+  {
+    "objectID": "step-1-setup.html#meet-the-terminal-20-minutes",
+    "href": "step-1-setup.html#meet-the-terminal-20-minutes",
+    "title": "Step 1: Set up your Mac",
+    "section": "1. Meet the terminal (20 minutes)",
+    "text": "1. Meet the terminal (20 minutes)\nThe terminal is a window where you type commands instead of clicking. Press Cmd + Space, type Terminal, and press Return.\nType each line below, press Return, and look at what happens.\npwd\nThis prints the folder you are in. At the start it is your home folder, something like /Users/yourname.\nls\nThis lists what is in the folder. You should recognise Desktop and Documents.\nmkdir h2-puzzle\nThis makes a new folder called h2-puzzle. All your work will live there.\ncd h2-puzzle\nThis moves you into the folder. (cd .. moves you back up.)\nHow to know it worked: pwd now ends in /h2-puzzle.\n\n\n\n\n\n\nTipIf something goes wrong\n\n\n\n\n\n\n“No such file or directory”: check the spelling. Then type cd alone, which always takes you home, and try again.\n“File exists”: you already made the folder. Go on to cd h2-puzzle.\nThe terminal seems stuck: press Ctrl + C. This stops the running command.\nLess typing: the up arrow brings back your last command, and Tab completes a name.",
+    "crumbs": [
+      "Stretching H₂",
+      "Weeks 1–2: See the puzzle",
+      "1. Set up your Mac"
+    ]
+  },
+  {
+    "objectID": "step-1-setup.html#get-git-20-minutes-mostly-waiting",
+    "href": "step-1-setup.html#get-git-20-minutes-mostly-waiting",
+    "title": "Step 1: Set up your Mac",
+    "section": "2. Get git (20 minutes, mostly waiting)",
+    "text": "2. Get git (20 minutes, mostly waiting)\nGit keeps a history of your work, like save points in a game. Check whether your Mac has it:\ngit --version\nIf a window asks to install the command line developer tools, click Install and wait until it finishes. Then run the command again.\nHow to know it worked: you see a line such as git version 2.50.1. Your number can be different.\n\n\n\n\n\n\nTipIf something goes wrong\n\n\n\n\n\n\nNo window appears, only an error: run xcode-select --install.\nIt takes very long: ten to thirty minutes can be normal. Go on with part 3 while you wait.\n\n\n\n\nNow tell git who you are. Use your own name and email, and keep the quotation marks.\ngit config --global user.name \"Your Name\"\ngit config --global user.email \"you@example.edu\"\nThese commands print nothing. In the terminal, silence usually means success. Git writes your name on each save point. Everything stays on your Mac.",
+    "crumbs": [
+      "Stretching H₂",
+      "Weeks 1–2: See the puzzle",
+      "1. Set up your Mac"
+    ]
+  },
+  {
+    "objectID": "step-1-setup.html#get-uv-10-minutes",
+    "href": "step-1-setup.html#get-uv-10-minutes",
+    "title": "Step 1: Set up your Mac",
+    "section": "3. Get uv (10 minutes)",
+    "text": "3. Get uv (10 minutes)\nuv is a free tool that installs Python, and the packages you need, inside one folder.\ncurl -LsSf https://astral.sh/uv/0.14.0/install.sh | sh\nThis downloads the installer from the makers of uv and runs it. Run commands like this only when you trust where they come from. The uv documentation describes the same method.\nNow close the terminal window and open a new one. The terminal only notices new tools when it starts. Then check:\nuv --version\nHow to know it worked: you see uv 0.14.0, perhaps with more text after it.\n\n\n\n\n\n\nTipIf something goes wrong\n\n\n\n\n\n\n“command not found: uv”: did you open a new window? If you did, restart the Mac and try once more.\n“Could not resolve host”: you are offline, or the network blocks the download. Try another network.",
+    "crumbs": [
+      "Stretching H₂",
+      "Weeks 1–2: See the puzzle",
+      "1. Set up your Mac"
+    ]
+  },
+  {
+    "objectID": "step-1-setup.html#build-the-environment-20-minutes",
+    "href": "step-1-setup.html#build-the-environment-20-minutes",
+    "title": "Step 1: Set up your Mac",
+    "section": "4. Build the environment (20 minutes)",
+    "text": "4. Build the environment (20 minutes)\nAn environment is a private set of Python and packages for one project. Go back to your folder first:\ncd ~/h2-puzzle\nThe ~ means your home folder. Now run these four commands, one at a time.\ngit init -b main\nuv init --bare --python 3.13\nuv python pin 3.13\nuv add pyscf==2.15.0 numpy==2.5.5 scipy==1.18.1 matplotlib==3.11.2 h5py==3.16.0\nThe first starts the git history. The next two choose Python 3.13. The last one installs the packages, and may take a few minutes:\n\nPySCF does the quantum chemistry.\nNumPy handles lists of numbers.\nMatplotlib draws plots.\nSciPy and h5py are helpers that PySCF needs.\n\nThe numbers after == are the exact versions tested for this course. Please keep them.\nHow to know it worked: uv run python --version prints Python 3.13 followed by a dot and one more number.\n\n\n\n\n\n\nTipIf something goes wrong\n\n\n\n\n\n\n“Project is already initialized”: fine, you ran the command twice. Go on.\n“No solution found”, or a long error while “building” something: copy the exact message into your notes. Check that cat .python-version prints 3.13. If it does and the error stays, send the message to your supervisor and do not lose an evening on it.\nYou think the folder is spoiled: make a new one with another name, such as h2-puzzle-2, and repeat part 4 there. Nothing is lost.",
+    "crumbs": [
+      "Stretching H₂",
+      "Weeks 1–2: See the puzzle",
+      "1. Set up your Mac"
+    ]
+  },
+  {
+    "objectID": "step-1-setup.html#get-the-editor-20-minutes",
+    "href": "step-1-setup.html#get-the-editor-20-minutes",
+    "title": "Step 1: Set up your Mac",
+    "section": "5. Get the editor (20 minutes)",
+    "text": "5. Get the editor (20 minutes)\nYou will write your programs in Visual Studio Code (VS Code), a free text editor. Download it from code.visualstudio.com, and drag it into your Applications folder.\n\nOpen VS Code. Skip any offer to sign in.\nTurn the AI off. Press Cmd + , to open the settings. Search for disableAIFeatures and tick the box.\nChoose File → Open Folder… and open h2-puzzle in your home folder. If VS Code asks whether you trust the authors, say yes: the author is you.\nChoose Terminal → New Terminal. A terminal opens inside VS Code, already in the right folder. Use this one from now on.\n\nHow to know it worked: pwd in the VS Code terminal ends in /h2-puzzle, and no grey text appears by itself when you type in a file.\nIf VS Code offers to install extensions, say no for now. You do not need them.",
+    "crumbs": [
+      "Stretching H₂",
+      "Weeks 1–2: See the puzzle",
+      "1. Set up your Mac"
+    ]
+  },
+  {
+    "objectID": "step-1-setup.html#test-everything-20-minutes",
+    "href": "step-1-setup.html#test-everything-20-minutes",
+    "title": "Step 1: Set up your Mac",
+    "section": "6. Test everything (20 minutes)",
+    "text": "6. Test everything (20 minutes)\nIn VS Code choose File → New Text File, type or paste this, and save it as check_setup.py. Save it inside h2-puzzle.\n\n\ncheck_setup.py\n\nimport matplotlib.pyplot as plt\nimport numpy as np\nimport pyscf\n\nprint(\"PySCF\", pyscf.__version__)\nprint(\"NumPy\", np.__version__)\n\nx = np.linspace(0, 3, 50)\nplt.plot(x, (x - 1)**2)\nplt.xlabel(\"$x$\")\nplt.ylabel(\"$(x-1)^2$\")\nplt.savefig(\"check_setup.png\", dpi=200)\nprint(\"Plot saved\")\n\nRun it in the VS Code terminal:\nuv run python check_setup.py\nuv run means “use this folder’s environment”. Put it in front of every Python command in this project.\nHow to know it worked: you see the three lines below, and a new file check_setup.png appears in the list on the left. Click it to see a curve with its lowest point at 1.\nPySCF 2.15.0\nNumPy 2.5.5\nPlot saved\n\n\n\n\n\n\nTipIf something goes wrong\n\n\n\n\n\n\n“No module named pyscf”: you probably forgot uv run.\n“can’t open file”: the terminal is in another folder, or the file is not saved. Check with pwd and ls.\n“SyntaxError”: Python points at the line where it got lost. The mistake is often one line above.\nMatplotlib is “building the font cache”: this happens once. Wait a minute.",
+    "crumbs": [
+      "Stretching H₂",
+      "Weeks 1–2: See the puzzle",
+      "1. Set up your Mac"
+    ]
+  },
+  {
+    "objectID": "step-1-setup.html#your-first-save-point-20-minutes",
+    "href": "step-1-setup.html#your-first-save-point-20-minutes",
+    "title": "Step 1: Set up your Mac",
+    "section": "7. Your first save point (20 minutes)",
+    "text": "7. Your first save point (20 minutes)\nSome files should not go into the history. Make a new file called .gitignore (the dot matters) with these three lines:\n\n\n.gitignore\n\n.venv/\n.DS_Store\n__pycache__/\n\nThen make a file notes.md. This is your lab notebook. Write today’s date, what you did, and anything that confused you. Now save it all in git:\ngit status\ngit add .\ngit commit -m \"Set up the project\"\ngit status shows what is new. git add . chooses everything in the folder. git commit makes the save point, with a short message for your future self.\nHow to know it worked: git log --oneline shows one line with your message, and git status says nothing to commit, working tree clean.\n\n\n\n\n\n\nTipIf something goes wrong\n\n\n\n\n\n\n“Please tell me who you are”: repeat the two git config commands from part 2.\nThe screen fills with text and a : or (END): press q to leave.\nYou are in a strange editor after git commit: you forgot -m \"…\". Type :q!, press Return, and try again.\n\n\n\n\nThe habit: after each step that works, run git add . and git commit -m \"what I did\". Two lines, ten seconds. Then you can never lose more than one step.",
+    "crumbs": [
+      "Stretching H₂",
+      "Weeks 1–2: See the puzzle",
+      "1. Set up your Mac"
+    ]
+  },
+  {
+    "objectID": "step-1-setup.html#for-the-weekly-meeting",
+    "href": "step-1-setup.html#for-the-weekly-meeting",
+    "title": "Step 1: Set up your Mac",
+    "section": "For the weekly meeting",
+    "text": "For the weekly meeting\nBe ready to answer aloud, without notes:\n\nWhat is an environment, and why do we not simply use any Python on the Mac?\nWhat does uv run python check_setup.py do, word by word?\nWhat does a git commit give you that saving a file does not?\n\nNext: your first calculation.",
+    "crumbs": [
+      "Stretching H₂",
+      "Weeks 1–2: See the puzzle",
+      "1. Set up your Mac"
+    ]
+  },
+  {
+    "objectID": "step-3-curve.html",
+    "href": "step-3-curve.html",
+    "title": "Step 3: Stretch the bond",
+    "section": "",
+    "text": "Last updated: 2026-12-21 19:34\nYou are here: weeks 1–2, step 3 of 4. The question of the semester is why H₂ breaks symmetry in Hartree–Fock, and whether DFT does the same. Today you pull the atoms apart and meet the puzzle yourself.\nTime: about 4½ hours, over two weeks. Part A belongs to week 1; parts B and C belong to week 2. At the end you have: three energy curves on one plot.",
+    "crumbs": [
+      "Stretching H₂",
+      "Weeks 1–2: See the puzzle",
+      "3. Stretch the bond"
+    ]
+  },
+  {
+    "objectID": "step-3-curve.html#why-it-matters",
+    "href": "step-3-curve.html#why-it-matters",
+    "title": "Step 3: Stretch the bond",
+    "section": "Why it matters",
+    "text": "Why it matters\nYou have read that Hartree–Fock and the exact answer behave differently when H₂ is stretched. Reading is not seeing. This plot is the starting point of the whole project, and it should be yours.\nReminder: no AI in this part. You write the loop. If you are stuck for 15 minutes, write down the question, take a break, and bring it to the meeting.",
+    "crumbs": [
+      "Stretching H₂",
+      "Weeks 1–2: See the puzzle",
+      "3. Stretch the bond"
+    ]
+  },
+  {
+    "objectID": "step-3-curve.html#part-a-the-rhf-curve-2-hours-week-1",
+    "href": "step-3-curve.html#part-a-the-rhf-curve-2-hours-week-1",
+    "title": "Step 3: Stretch the bond",
+    "section": "Part A: the RHF curve (2 hours, week 1)",
+    "text": "Part A: the RHF curve (2 hours, week 1)\nYou want the RHF energy at many distances, from 0.8 to 8 bohr. In step 2 you changed the distance by hand. Now a loop does it for you.\nMake a new file curve.py and start with this:\n\n\ncurve.py\n\nimport matplotlib.pyplot as plt\nimport numpy as np\nfrom pyscf import gto, scf\n\n\ndef make_molecule(R):\n    \"\"\"Return H2 with the atoms R bohr apart.\"\"\"\n    return gto.M(\n        atom=f\"H 0 0 0; H 0 0 {R}\",\n        unit=\"Bohr\",\n        basis=\"cc-pvdz\",\n        verbose=0,\n    )\n\n\ndistances = np.arange(0.8, 8.1, 0.2)\nrhf_energies = []\n\nfor R in distances:\n    # Your turn. For each distance:\n    #   1. make the molecule\n    #   2. set up RHF for it\n    #   3. run it and keep the energy\n    #   4. add the energy to the list rhf_energies\n    pass\n\nTwo things may be new. The f before the quotation marks lets you put the value of R inside the text. And verbose=0 keeps PySCF quiet, because you do not want 37 long outputs.\nReplace the comments and the word pass with your own four lines. Everything you need is in first.py.\n\n\n\n\n\n\nTipHint, if the loop does not come\n\n\n\n\n\n\nLine 1 calls the function above: mol = make_molecule(R).\nLines 2 and 3 are in first.py, almost unchanged.\nTo add something to the end of a list, use .append(...).\nAll four lines start with the same number of spaces.\n\n\n\n\nBefore you plot, look at the numbers. Add this at the end, with no spaces in front:\nprint(len(distances), len(rhf_energies))\nprint(rhf_energies[:4])\nNumPy may write np.float64(...) around each number; ignore that. The two lengths must be the same: 37. The fourth energy belongs to \\(R = 1.4\\,a_0\\). You know what it should be from step 2.\nNow add the plot:\nplt.plot(distances, rhf_energies, label=\"RHF\")\nplt.xlabel(r\"$R/a_0$\")\nplt.ylabel(r\"$E/E_\\mathrm{h}$\")\nplt.legend()\nplt.savefig(\"curve.png\", dpi=200)\nThe labels say “quantity divided by unit”, so the axes show pure numbers. The dollar signs make Matplotlib write the symbols as maths. We label every plot in this project like this.\nHow to know it is right:\n\nThe curve is smooth, with no jumps or spikes.\nIt has one lowest point, close to 1.4.\nIt rises steeply on the left and slowly on the right.\n\n\n\n\n\n\n\nTipIf something goes wrong\n\n\n\n\n\n\n“x and y must have same first dimension”: the two lists have different lengths. Is append inside the loop?\n“IndentationError”: the lines inside the loop must line up.\nThe curve is flat: do you use R inside the loop, or did a fixed 1.4 stay behind?\nThe plot shows old curves or nothing: check that savefig comes after all the plot lines.\n\n\n\n\nOne thing to think about. When the atoms are very far apart, you have two separate hydrogen atoms, and the exact energy of one hydrogen atom is \\(-0.5\\,E_\\mathrm{h}\\). Where should the curve end? Where does yours go? Write it in your notes.\nCommit your work: git add . and then git commit -m \"RHF curve of H2\".\nThis is the end of week 1. Bring curve.png to the meeting.\n\nFor the meeting of week 1\n\nExplain your loop line by line.\nWhere is the lowest point, and what does it mean for the molecule?\nWhat is strange about the right-hand end of the curve?",
+    "crumbs": [
+      "Stretching H₂",
+      "Weeks 1–2: See the puzzle",
+      "3. Stretch the bond"
+    ]
+  },
+  {
+    "objectID": "step-3-curve.html#part-b-the-exact-curve-45-minutes-week-2",
+    "href": "step-3-curve.html#part-b-the-exact-curve-45-minutes-week-2",
+    "title": "Step 3: Stretch the bond",
+    "section": "Part B: the exact curve (45 minutes, week 2)",
+    "text": "Part B: the exact curve (45 minutes, week 2)\nFor a molecule with only two electrons, a computer can find the best answer possible in a given basis set. The method is called full configuration interaction (FCI). “Exact” on this site means FCI: exact for that basis set. We use it as our judge.\nFCI starts from a finished RHF calculation. Add fci to your import line:\nfrom pyscf import fci, gto, scf\nThen, inside your loop and after the RHF calculation has run:\ne_fci, _ = fci.FCI(mf).kernel()\nHere mf is your RHF calculation; use your own name if you chose another. FCI gives back two things, the energy and the wavefunction. We only want the first, and _ is the usual name for something we do not need.\nYou need a second list, a second append, and a second plt.plot line with its own label.\nHow to know it is right:\n\nThe FCI curve is never above the RHF curve. This is the variation principle from your holiday reading.\nFar to the right, the FCI curve becomes flat, close to \\(-1\\,E_\\mathrm{h}\\). You can now say why that number makes sense.\n\nLook at the two curves together, and commit.",
+    "crumbs": [
+      "Stretching H₂",
+      "Weeks 1–2: See the puzzle",
+      "3. Stretch the bond"
+    ]
+  },
+  {
+    "objectID": "step-3-curve.html#part-c-a-freer-hartreefock-1¾-hours-week-2",
+    "href": "step-3-curve.html#part-c-a-freer-hartreefock-1¾-hours-week-2",
+    "title": "Step 3: Stretch the bond",
+    "section": "Part C: a freer Hartree–Fock (1¾ hours, week 2)",
+    "text": "Part C: a freer Hartree–Fock (1¾ hours, week 2)\nRHF describes both electrons in the same way, because we told it to. There is also unrestricted Hartree–Fock (UHF). It may give the two electrons different descriptions, if that lowers the energy. One electron has spin up and the other spin down, and UHF handles each of them separately.\nIn PySCF the change is tiny: write scf.UHF instead of scf.RHF. Add a third calculation to your loop, a third list, and a third curve. Draw this one with a dashed line, linestyle=\"--\", and put it last.\nHow to know it is right: this time you decide. Put your plot next to the puzzle on the home page. Does your plot show what that page describes?\nTake at least 15 minutes. Look at the plot, and print the numbers too. Then write three sentences in notes.md:\n\nWhat did I expect to see?\nWhat do I see?\nWhat could be the reason? List at least two ideas, even silly ones.\n\nCommit before you go on. An honest record of a surprise is worth keeping.\n\n\n\n\n\n\nNoteOpen this after you have written your three sentences\n\n\n\n\n\nIf your UHF curve lies exactly on top of your RHF curve, you made no mistake. Your code is fine. And yet the home page is also right. How can both be true?\nGo back to the cycle= lines of step 2. Hartree–Fock starts from a guess and improves it until it stops changing. So the answer can depend on where it starts. A ball that rolls downhill stops in a valley, and a ball placed exactly on the top of a smooth hill does not roll at all.\nSo look at the guess. Make a new file guess.py. It shows how much of each electron the starting guess puts on each atom. You do not need to understand the function share yet.\n\n\nguess.py\n\nfrom pyscf import gto, scf\n\nmol = gto.M(\n    atom=\"H 0 0 0; H 0 0 4.0\", unit=\"Bohr\", basis=\"cc-pvdz\", verbose=0\n)\nmf = scf.UHF(mol)\nn = mol.nao // 2  # number of basis functions on each atom\n\n\ndef share(table):\n    \"\"\"Amount of one electron on atom 1 and on atom 2.\"\"\"\n    amounts = (table * mf.get_ovlp()).sum(axis=1)\n    return f\"atom 1: {amounts[:n].sum():.2f}   atom 2: {amounts[n:].sum():.2f}\"\n\n\nguess = mf.get_init_guess()\nprint(\"spin up:  \", share(guess[0]))\nprint(\"spin down:\", share(guess[1]))\n\nguess holds two tables of numbers: guess[0] for the spin-up electron, and guess[1] for the spin-down electron. In each table, the first n rows and columns belong to atom 1, and the others belong to atom 2.\nLook at the four numbers before you read on. Does this guess prefer one atom for one electron?\nNow give it a push. Make a guess that is not balanced: spin up mostly on atom 1, spin down mostly on atom 2. We do it by setting part of each table to zero. The first line is given. Write the second.\nguess[0][n:, n:] = 0  # take the spin-up electron away from atom 2\n# your line: take the spin-down electron away from atom 1\n\nprint(\"spin up:  \", share(guess[0]))\nprint(\"spin down:\", share(guess[1]))\n\nenergy = mf.kernel(guess)\nprint(\"UHF energy:\", energy)\nmf.kernel(guess) starts from your guess. The numbers do not have to add up to one electron: it is only a starting point, and PySCF repairs it.\nHow to know it is right: your new guess has one clearly larger number for spin up, on atom 1, and one for spin down, on atom 2. Then compare the energy with your old UHF energy at \\(R = 4.0\\,a_0\\). If they are the same, check your new line: it should be the mirror image of the first.\nFinally, put it into curve.py. Use the pushed guess at every distance, and keep the old UHF curve too, with the label “UHF, default start”. Now look at the plot again.\nWhat to remember: “converged” means that the answer stopped changing. It does not mean that it is the lowest answer.\nOne more question for the meeting: the same method, the same molecule and the same distance can give two different energies. How? And does the push change the answer at every distance?\n\n\n\nCommit your final version.",
+    "crumbs": [
+      "Stretching H₂",
+      "Weeks 1–2: See the puzzle",
+      "3. Stretch the bond"
+    ]
+  },
+  {
+    "objectID": "step-3-curve.html#for-the-weekly-meeting",
+    "href": "step-3-curve.html#for-the-weekly-meeting",
+    "title": "Step 3: Stretch the bond",
+    "section": "For the weekly meeting",
+    "text": "For the weekly meeting\n\nWhy do we trust FCI as the judge, and what does “exact” mean on this site?\nWhat is the difference between RHF and UHF, in your own words?\nWhat did you expect in part C, what did you see, and which reasons did you write down?\n\nThe box in part C ends with one more question.\nNext: look at the evidence.",
+    "crumbs": [
+      "Stretching H₂",
+      "Weeks 1–2: See the puzzle",
+      "3. Stretch the bond"
     ]
   }
 ]

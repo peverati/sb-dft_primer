@@ -1,15 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
+    <loc>https://peverati.github.io/symmetry-breaking/step-4-evidence.html</loc>
+    <lastmod>2026-12-22T00:34:37.603Z</lastmod>
+  </url>
+  <url>
+    <loc>https://peverati.github.io/symmetry-breaking/step-2-first-calculation.html</loc>
+    <lastmod>2026-12-22T00:34:37.602Z</lastmod>
+  </url>
+  <url>
     <loc>https://peverati.github.io/symmetry-breaking/roadmap.html</loc>
-    <lastmod>2026-12-22T00:15:00.185Z</lastmod>
+    <lastmod>2026-12-22T00:34:37.604Z</lastmod>
   </url>
   <url>
     <loc>https://peverati.github.io/symmetry-breaking/index.html</loc>
-    <lastmod>2026-12-22T00:14:27.070Z</lastmod>
+    <lastmod>2026-12-22T00:34:37.604Z</lastmod>
   </url>
   <url>
     <loc>https://peverati.github.io/symmetry-breaking/holiday-guide.html</loc>
-    <lastmod>2026-12-22T00:14:27.074Z</lastmod>
+    <lastmod>2026-12-22T00:19:52.017Z</lastmod>
+  </url>
+  <url>
+    <loc>https://peverati.github.io/symmetry-breaking/step-1-setup.html</loc>
+    <lastmod>2026-12-22T00:34:37.601Z</lastmod>
+  </url>
+  <url>
+    <loc>https://peverati.github.io/symmetry-breaking/step-3-curve.html</loc>
+    <lastmod>2026-12-22T00:34:37.603Z</lastmod>
   </url>
 </urlset>
