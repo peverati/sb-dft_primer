@@ -1,0 +1,241 @@
+---
+title: "Step 6: Two electrons"
+---
+
+*Last updated: 2026-12-21 21:03*
+
+**You are here:** weeks 3–6, step 6 of 8. The question of the semester is [why H₂ breaks symmetry in Hartree–Fock, and whether DFT does the same](index.qmd#the-question-of-the-semester). H₂ has two electrons. This week you learn the one rule that they must obey, and how Hartree–Fock treats the push between them.
+
+**Time:** about 6 hours, the whole of week 4, mostly with pen and paper. Parts A to D are a good first half, and parts E to G a good second half. **At the end you have:** a Hartree–Fock energy for H₂ that you made by hand and that agrees with PySCF.
+
+## Why it matters
+
+Hartree–Fock can be said in one line: *use one Slater determinant, and make it as good as possible.* If you know what the determinant is, you know what HF is allowed to do. You will also know what it is **not** allowed to do, and that is where our puzzle lives.
+
+The repulsion between the electrons is the only hard part of quantum chemistry. Without it, step 5 would be the whole story. HF replaces the true repulsion by something simpler, and every success and every failure of HF comes from that.
+
+*Reminder: no AI in this part.*
+
+## Part A: spin (1 hour, with the reading)
+
+Every electron carries a **spin**. It has only two possible values, "up" and "down". We write them as $\alpha$ and $\beta$, or as arrows, ↑ and ↓. (This $\alpha$ has nothing to do with the width of a Gaussian. Chemists run out of letters.)
+
+To describe one electron completely, you must give its orbital *and* its spin. The two together are called a **spin orbital**. From one bonding orbital $\sigma$ you get two spin orbitals: $\sigma\alpha$ and $\sigma\beta$.
+
+**Reading (45 minutes):** Szabo & Ostlund, sections 2.1.3 and 2.2.1 to 2.2.3. You read them in the holidays; they will be easier now. Then read 2.2.5, "The Minimal Basis H₂ Model". It is part D of step 5 in the language of the book. Stop before 2.2.6.
+
+## Part B: why the sign changes (30 minutes)
+
+A function for two electrons needs two sets of coordinates. We write $\Psi(1,2)$: electron 1 is here, electron 2 is there. As before, the square $\Psi^2$ tells you how likely this is.
+
+Follow this argument slowly, with a pencil:
+
+1. All electrons are exactly alike. You cannot paint one of them red.
+2. So if you swap the two electrons, nothing that you can measure may change. In particular, $\Psi(2,1)^2 = \Psi(1,2)^2$.
+3. Two numbers with the same square are either equal, or opposite. So there are only two possibilities: $\Psi(2,1) = +\Psi(1,2)$ or $\Psi(2,1) = -\Psi(1,2)$.
+4. Which one does nature choose? For electrons, experiments say: **always the minus sign.** This is the **antisymmetry principle**.
+
+Steps 1 to 3 are logic. Step 4 is a fact about electrons, like their charge.
+
+**The simplest guess fails.** Put electron 1 into the spin orbital $\chi_1$ ("chi one") and electron 2 into $\chi_2$:
+
+$$
+\Psi(1,2) = \chi_1(1)\,\chi_2(2)
+$$
+
+Swap 1 and 2, and write down what you get. Is it the same function with a minus sign? No: it is a different function.
+
+**The repair:** take the guess, and subtract the swapped version.
+
+$$
+\Psi(1,2) = \frac{1}{\sqrt{2}}\,\bigl[\chi_1(1)\,\chi_2(2) - \chi_2(1)\,\chi_1(2)\bigr]
+$$
+
+The factor $1/\sqrt{2}$ keeps the total chance equal to 1. Now do these two exercises on paper:
+
+1. Swap 1 and 2 in this function. Show that you get $-\Psi(1,2)$.
+2. Put *both* electrons into the same spin orbital: replace $\chi_2$ by $\chi_1$ everywhere. What is left?
+
+**How to know it is right:** in exercise 1, the two terms change places. In exercise 2, you get zero *everywhere*. A chance of zero everywhere means that this cannot happen. You have just derived the **Pauli principle**: two electrons can never share the same spin orbital.
+
+## Part C: the determinant of H₂ (30 minutes)
+
+The expression in the brackets has a famous shape. It is a 2 × 2 **determinant**:
+
+$$
+\Psi(1,2) = \frac{1}{\sqrt{2}}
+\begin{vmatrix} \chi_1(1) & \chi_2(1) \\ \chi_1(2) & \chi_2(2) \end{vmatrix}
+$$
+
+Each row is an electron, and each column is a spin orbital. This is a **Slater determinant**. Swapping two rows of a determinant changes its sign, and two equal columns make it zero. So a determinant obeys the rule automatically, for any number of electrons.
+
+In H₂ both electrons go into the bonding orbital $\sigma$, one with spin up and one with spin down.
+
+1. Put $\chi_1 = \sigma\alpha$ and $\chi_2 = \sigma\beta$ into the formula. Remember that $\sigma\alpha(1)$ means $\sigma(1)\,\alpha(1)$.
+2. Take the common factor $\sigma(1)\,\sigma(2)$ out of the bracket.
+3. Now you have a space part and a spin part. Swap 1 and 2. Which part changes the sign?
+
+**How to know it is right:** you should have
+
+$$
+\Psi(1,2) = \sigma(1)\,\sigma(2) \times \frac{1}{\sqrt{2}}\bigl[\alpha(1)\,\beta(2) - \beta(1)\,\alpha(2)\bigr]
+$$
+
+Look at the space part, $\sigma(1)\,\sigma(2)$. Both electrons have **the same** cloud. This is the word "restricted" in *restricted Hartree–Fock*. Mark this line in your notes. You will need it in step 8.
+
+## Part D: see what the minus sign does (45 minutes)
+
+The minus sign is not only bookkeeping. It moves electrons around. To see this, put two electrons on a line of length $L$. Each one can use two simple orbitals, $a$ and $b$. There is **no repulsion** between them at all.
+
+```{.python filename="swap.py"}
+import matplotlib.pyplot as plt
+import numpy as np
+
+
+def a(x):
+    return np.sqrt(2) * np.sin(np.pi * x)
+
+
+def b(x):
+    return np.sqrt(2) * np.sin(2 * np.pi * x)
+
+
+x = np.linspace(0, 1, 200)
+x1, x2 = np.meshgrid(x, x)      # every pair of positions
+
+simple = a(x1) * b(x2)
+swapped = b(x1) * a(x2)
+
+different_spin = (simple**2 + swapped**2) / 2
+# your line: same_spin = the square of the function with the minus sign
+
+for name, chance in [("different", different_spin), ("same", same_spin)]:
+    distance = np.sum(chance * abs(x1 - x2)) / np.sum(chance)
+    print(name, "spin: average distance / L =", distance)
+
+    plt.figure()
+    plt.pcolormesh(x1, x2, chance)
+    plt.xlabel(r"$x_1/L$")
+    plt.ylabel(r"$x_2/L$")
+    plt.title(name + " spin")
+    plt.savefig("swap_" + name + ".png", dpi=200)
+```
+
+For different spins, the spin already tells the two electrons apart, so there is no minus sign between the two terms in space. For the same spin, the minus sign has to appear in the space part. Your line is the function from part B, squared. Do not forget the $1/\sqrt{2}$.
+
+In the pictures, bright means likely. On the diagonal from bottom left to top right, both electrons are at the *same place*.
+
+**How to know it is right:** for the same spin, the diagonal is completely dark. The average distance is about 0.38 for the same spin, and about 0.27 for different spins.
+
+What to remember: **electrons with the same spin avoid each other, even without any repulsion.** The minus sign does it. In part F this gets a name: exchange.
+
+::: {.callout-tip collapse="true"}
+## If something goes wrong
+- **Both pictures are the same:** you squared the two terms separately. First subtract, then square.
+- **The dark line goes the other way:** you have a plus sign instead of a minus sign.
+- **The colours look strange:** every picture has its own colour scale. Only compare the shapes.
+:::
+
+Save point.
+
+## Part E: a cloud instead of a partner (1 hour, with the reading)
+
+Two real electrons react to each other. When one moves to the left, the other tends to be on the right. At every moment they know where the other one is.
+
+One determinant cannot describe this for electrons of different spin. In Hartree–Fock, each electron feels only the **average** of the other one: a cloud that is spread out and stands still.
+
+![Left: in Hartree–Fock, the orange electron feels the blue cloud. Right: real electrons react to each other at every moment.](images/step-6-average-repulsion.svg){fig-alt="Left panel: one orange electron inside a blue cloud. Right panel: two electrons on opposite sides, with arrows showing that they avoid each other." width="90%"}
+
+**A small example.** In atomic units, two electrons at a distance $r$ repel each other with the energy $1/r$. Suppose that electron 2 spends half of its time at a distance of $1\,a_0$ from you, and the other half at $3\,a_0$.
+
+1. What is the average repulsion? Average the two *energies*, not the two distances.
+2. Now suppose that you can react: when electron 2 comes close, you move away, so that the distance is always $3\,a_0$. What is the repulsion now?
+
+**How to know it is right:** the first answer is $0.667\,E_\mathrm{h}$, and the second is $0.333\,E_\mathrm{h}$. An electron that cannot react pays more. This is why the HF energy is always too high, or at best equal to the exact one.
+
+The energy that HF misses is called the **correlation energy**. You have already measured it: it is the gap between the RHF and the FCI curve at $1.4\,a_0$. Look it up in your results from step 3, and write it down.
+
+**Reading (30 minutes):** Szabo & Ostlund, sections 2.2.4, 2.3.6 and 2.3.7. In 2.3.6 look for the *meaning* of the two integrals. Section 2.3.7 is the most useful one: it shows how to write down an energy just by looking at a picture. Skip 2.3.1 to 2.3.5.
+
+## Part F: Coulomb and exchange (50 minutes)
+
+First in words.
+
+- **Coulomb energy, $J$:** the repulsion between two clouds. Take a small piece of the first cloud and a small piece of the second. Divide by their distance. Add up all the pairs. This is what you would do for two charged clouds in ordinary physics.
+- **Exchange energy, $K$:** a correction for two electrons with the **same spin**. In part D you saw that they stay away from each other, because of the minus sign. So $J$ alone counts too much repulsion for them. $K$ is what you must take off again.
+
+Exchange is not a new force. It is what the minus sign does to the ordinary repulsion.
+
+Now in symbols. For two orbitals $\psi_i$ and $\psi_j$:
+
+$$
+J_{ij} = \iint \psi_i(1)^2\; \frac{1}{r_{12}}\; \psi_j(2)^2
+\qquad
+K_{ij} = \iint \psi_i(1)\,\psi_j(1)\; \frac{1}{r_{12}}\; \psi_i(2)\,\psi_j(2)
+$$
+
+The double integral means "add up over all positions of electron 1 and electron 2", and $r_{12}$ is the distance between them. In $J$ you recognise two clouds, $\psi_i^2$ and $\psi_j^2$. In $K$ the two orbitals are mixed. You will never have to compute these integrals. You only have to know what they mean.
+
+**The three rules.** To get the energy of one determinant:
+
+1. For every electron, add $h_i$: its kinetic energy and its attraction to the nuclei.
+2. For every **pair** of electrons, add $J_{ij}$.
+3. For every pair **with the same spin**, subtract $K_{ij}$.
+
+At the end, add the repulsion between the nuclei.
+
+**Practise the rules.** Draw two lines, one above the other: $\sigma$ below and $\sigma^*$ above. Put the electrons in as arrows. Write each energy with $h_1$, $h_2$, $J_{11}$, $J_{12}$, $J_{22}$ and $K_{12}$, where 1 means $\sigma$ and 2 means $\sigma^*$. Leave out the nuclei.
+
+| Case | Electrons | Energy |
+|:------|:----------------------------------|:------------------------------|
+| A | ↑ and ↓ in $\sigma$ (this is H₂) | |
+| B | ↑ in $\sigma$, ↑ in $\sigma^*$ | |
+| C | ↑ in $\sigma$, ↓ in $\sigma^*$ | |
+| D | ↑ and ↓ in $\sigma$, ↑ and ↓ in $\sigma^*$ | |
+
+**How to know it is right:** count the pairs. Two electrons make one pair, and four electrons make six. So case D must contain six $J$ terms. How many $K$ terms does it have?
+
+$K$ is a positive number. Which is lower, B or C? You may know this from general chemistry as **Hund's rule**: electrons in different orbitals prefer the same spin.
+
+## Part G: Hartree–Fock with a pencil (45 minutes)
+
+Now the real thing: H₂ at $R = 1.4\,a_0$ in the basis set `sto-3g`. These are the numbers you need:
+
+| Symbol | Value |
+|:--|:--|
+| $S$ | 0.65932 |
+| $h_{aa}$ | −1.12041 $E_\mathrm{h}$ |
+| $h_{ab}$ | −0.95838 $E_\mathrm{h}$ |
+| $J_{11}$, two electrons in $\sigma$ | 0.67459 $E_\mathrm{h}$ |
+
+1. Compute $h_1$, the energy of *one* electron in the bonding orbital. It is the same short fraction as in step 5.
+2. Use your result for case A.
+3. Add the repulsion of the nuclei, $1/R$.
+4. Check it with PySCF: make a copy of `first.py` and change the basis set to `sto-3g`.
+
+**How to know it is right:** $h_1$ is close to $-1.2528\,E_\mathrm{h}$. Your total energy agrees with PySCF to four decimals.
+
+Look at that agreement for a moment. You have just done a complete Hartree–Fock calculation **with a pencil**. PySCF did nothing else.
+
+It was this easy because symmetry gave you the orbital $\sigma$ for free. In most molecules nobody gives you the orbital. You need the orbital to know the cloud, and you need the cloud to find the orbital. Next week you solve this riddle.
+
+::: {.callout-tip collapse="true"}
+## If something goes wrong
+- **The energy is about −1.79:** you forgot the repulsion between the electrons.
+- **The energy is about −0.44:** you counted $J_{11}$ twice. Two electrons make only *one* pair.
+- **The energy is about −1.83:** you forgot the nuclei.
+- **PySCF gives −1.1287:** the basis set is still `cc-pvdz`.
+:::
+
+Save point.
+
+## For the weekly meeting
+
+Bring your paper from this week.
+
+1. Show on the board that two electrons cannot be in the same spin orbital. Then why may both electrons of H₂ be in $\sigma$?
+2. What does "average repulsion" mean, and what does an electron lose when it feels only the average?
+3. Explain Coulomb and exchange to a friend who has done only general chemistry.
+4. Write the energy of case B on the board, and explain every term.
+
+Next: [the loop](step-7-the-loop.qmd).

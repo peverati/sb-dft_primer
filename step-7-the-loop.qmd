@@ -1,0 +1,313 @@
+---
+title: "Step 7: The loop"
+---
+
+*Last updated: 2026-12-21 21:03*
+
+**You are here:** weeks 3–6, step 7 of 8. The question of the semester is [why H₂ breaks symmetry in Hartree–Fock, and whether DFT does the same](index.qmd#the-question-of-the-semester). You can explain Hartree–Fock in words. A computer needs numbers in tables. This week you translate, and you see what happened behind the `cycle=` lines in step 2.
+
+**Time:** about 6 hours, the whole of week 5. Parts A to C are a good first half, and parts D to F a good second half. **At the end you have:** the pieces of your own Hartree–Fock program, and a few rounds of the loop, done one at a time.
+
+## Why it matters
+
+No new physics comes in this week. Everything you need, you already know: one electron in a molecule (step 5), and the average repulsion (step 6). You only give each idea a table of numbers, a **matrix**. When a symbol frightens you, ask: *which picture does it stand for?*
+
+At the end of the week you solve the riddle from step 6. To find the best orbital, you need the **Fock matrix**. That matrix describes what one electron feels, and it contains the cloud. The cloud comes from the orbital. So **you need the answer to find the answer.**
+
+The way out is simple: guess, compute, and repeat until nothing changes. An answer that reproduces itself is called **self-consistent**, and the method is the **self-consistent field** loop, or **SCF**. The "field" is what one electron feels.
+
+![One round: cloud, Fock matrix, orbital, new cloud, energy. Then again.](images/step-7-scf-loop.svg){fig-alt="A loop with four boxes: Fock matrix, best orbital, new cloud, energy. If the energy has changed, go round again. If not, stop." width="85%"}
+
+*Reminder: no AI in this part.*
+
+## A new molecule: HeH⁺ (45 minutes, with the reading)
+
+This week we leave H₂ for a moment and take HeH⁺: one helium nucleus, one proton and two electrons. It is H₂'s crooked brother. The two atoms are different, so symmetry does not give you the orbital. You really have to look for it. In part F you will see why H₂ would be too easy.
+
+We use the distance $1.5\,a_0$ and the basis `sto-3g`: one function on He (number 0) and one on H (number 1). Python counts from zero, so we do the same.
+
+**Reading (30 minutes):** Szabo & Ostlund, sections 3.4.3 (the density matrix), 3.4.4 (the Fock matrix) and 3.4.6 (the loop), slowly. Look back at them after part C; they will be easier. In 3.4.6 the book has extra steps, because it does by hand what `eigh` does for you. The book also uses HeH⁺ later, but with a different function on He. So its numbers are **not** yours.
+
+## Part A: the four kinds of integrals (45 minutes)
+
+Start a file `my_hf.py`. This will become your program.
+
+```{.python filename="my_hf.py"}
+import numpy as np
+from pyscf import gto
+from scipy.linalg import eigh
+
+
+def make_molecule(atom1, atom2, R, basis, charge=0):
+    """Return a molecule with two atoms, R bohr apart."""
+    return gto.M(
+        atom=f"{atom1} 0 0 0; {atom2} 0 0 {R}",
+        unit="Bohr",
+        basis=basis,
+        charge=charge,
+        verbose=0,
+    )
+
+
+def integrals(mol):
+    """Return the numbers that never change during the calculation."""
+    S = mol.intor("int1e_ovlp")
+    h = mol.intor("int1e_kin") + mol.intor("int1e_nuc")
+    eri = mol.intor("int2e")
+    e_nuc = mol.energy_nuc()
+    return S, h, eri, e_nuc
+```
+
+Computing these numbers is a job for specialists, and PySCF does it for you. Your job is to know what they *mean*:
+
+| Name in PySCF | Symbol | Physical meaning |
+|:----------------|:----------|:----------------------------------------|
+| `int1e_ovlp` | $S_{ij}$ | overlap: how much two functions share the same space |
+| `int1e_kin` | $T_{ij}$ | kinetic energy |
+| `int1e_nuc` | $V_{ij}$ | attraction to all the nuclei |
+| `int2e` | $(ij \vert kl)$ | repulsion between two small clouds |
+
+The sum of the second and the third is $h$, the energy of one electron alone, as in step 5. And `e_nuc` is the repulsion of the nuclei, one simple number.
+
+The last one has four labels. Read it like this: electron 1 is in the cloud made from functions $i$ and $j$, electron 2 is in the cloud made from $k$ and $l$, and the number is their repulsion. For example, $(00|11)$ is the repulsion between one electron on He and one electron on H.
+
+Look at the numbers with a second small file:
+
+```{.python filename="integrals.py"}
+from my_hf import integrals, make_molecule
+
+mol = make_molecule("He", "H", 1.5, "sto-3g", charge=1)
+S, h, eri, e_nuc = integrals(mol)
+
+print("S =", S, sep="\n")
+print("T =", mol.intor("int1e_kin"), sep="\n")
+print("V =", mol.intor("int1e_nuc"), sep="\n")
+print("(00|00) =", eri[0, 0, 0, 0])
+print("(11|11) =", eri[1, 1, 1, 1])
+print("(00|11) =", eri[0, 0, 1, 1])
+```
+
+Answer in `notes.md`, one short sentence each:
+
+1. Which atom has the tighter cloud, He or H? Which *two* numbers tell you?
+2. Why is $V_{00}$ more negative than $V_{11}$?
+3. Change the distance to $8\,a_0$. What does $(00|11)$ become? Compare it with $1/R$. Why?
+
+**How to know it is right:** at $1.5\,a_0$, the overlap is 0.5233 and $(00|00)$ is 1.0557. At $8\,a_0$ the overlap is almost zero, and question 3 has a very simple answer.
+
+Set the distance back to 1.5.
+
+## Part B: the density matrix (30 minutes)
+
+The orbital is $\psi = c_0\,\chi_0 + c_1\,\chi_1$, where $\chi_0$ and $\chi_1$ are the two basis functions. Its cloud is $\psi^2$. Multiply out the square on paper: you get three kinds of terms, with $c_0^2$, $c_1^2$ and $c_0 c_1$. Put them in a table:
+
+$$
+\mathbf{P} = \begin{pmatrix} c_0^2 & c_0 c_1 \\ c_1 c_0 & c_1^2 \end{pmatrix}
+$$
+
+This is the **density matrix** of one electron. It is nothing more than the electron cloud, written as numbers. Add two functions to `my_hf.py`:
+
+```python
+def solve(F, S):
+    """Return the orbital energies and the orbitals (one per column)."""
+    eps, C = eigh(F, S)
+    return eps, C
+
+
+def density(C, n_occ):
+    """Density matrix of the electrons of ONE spin, in the lowest n_occ orbitals."""
+    C_occ = C[:, :n_occ]
+    return C_occ @ C_occ.T
+```
+
+`solve` is the `eigh` of step 5 with a clearer name. In `density`, `C[:, :n_occ]` takes the first `n_occ` columns of `C`: the orbitals that have an electron. The sign `@` multiplies matrices, and `.T` turns a matrix on its side. For one orbital, the result is exactly the table above. In HeH⁺ and H₂ there is one electron of each spin, so `n_occ` is 1.
+
+For a first try, forget the repulsion, and use the best orbital of `h` alone, just as in step 5. Add to `integrals.py`:
+
+```python
+import numpy as np
+
+from my_hf import density, solve
+
+eps, C = solve(h, S)
+P = density(C, 1)
+print("P =", P, sep="\n")
+print("number of electrons:", np.sum(P * S))
+print("on He and on H:", np.sum(P * S, axis=0))
+```
+
+`P * S` multiplies the two tables number by number, and `np.sum` adds everything up.
+
+**How to know it is right:** the number of electrons is exactly 1, because `P` describes one electron. Almost 98% of it sits on He.
+
+## Part C: the Fock matrix (1½ hours)
+
+Now the most important object of the whole block. The **Fock matrix** $\mathbf{F}$ answers this question: *what does one electron feel?*
+
+You know the three parts from step 6: its own energy $\mathbf{h}$, the Coulomb repulsion $\mathbf{J}$ from a cloud, and the exchange correction $\mathbf{K}$. In terms of the integrals:
+
+$$
+J_{ij} = \sum_{kl} (ij|kl)\, P_{kl}
+\qquad
+K_{ij} = \sum_{kl} (ik|jl)\, P_{kl}
+$$
+
+The big sum means: let $k$ and $l$ run over all basis functions, and add up. Compare the two formulas letter by letter. The only change is that $j$ and $k$ have swapped places.
+
+**First with a pencil.** Use the numbers of `P` that you have just printed. Print the two integrals that are missing: `eri[0, 0, 0, 1]` and `eri[0, 1, 0, 1]`. You need only these two, because the order inside a pair does not matter, and neither does the order of the two pairs: $(00|01) = (00|10) = (01|00)$.
+
+1. Write $J_{00}$ as a sum of four terms, and compute it.
+2. Write $K_{00}$ as a sum of four terms, and compute it. Which term is different?
+
+**Then with Python.** Add this to `my_hf.py`:
+
+```python
+def coulomb(eri, P):
+    """Repulsion from the cloud P."""
+    return np.einsum("ijkl,kl->ij", eri, P)
+
+
+def exchange(eri, P):
+    """Exchange with the cloud P. Only for electrons with the same spin."""
+    # your line
+```
+
+`np.einsum` is a function that does sums from their labels. `"ijkl,kl->ij"` says: take a table with labels `ijkl` and a table with labels `kl`, multiply them, add up over `k` and `l`, and keep `ij`. Compare it with the formula for $J_{ij}$ above. Then write the line for $K$. Only two letters need to move.
+
+**Test it.** An electron does not repel itself. For one orbital, $J$ and $K$ from step 6 are the same integral, so they cancel. Your matrices must do the same. Add to `integrals.py`:
+
+```python
+from my_hf import coulomb, exchange
+
+J = coulomb(eri, P)
+K = exchange(eri, P)
+print("J =", J, sep="\n")
+print("K =", K, sep="\n")
+print("repulsion with itself:", np.sum(P * J), np.sum(P * K))
+```
+
+**How to know it is right:**
+
+- $J_{00}$ is 1.0455 and $K_{00}$ is 1.0449, on paper and in Python.
+- `J` and `K` are *different* matrices. **Check this one carefully.** If your letters are wrong, the test below still passes.
+- The last two numbers are the same: 1.0357. The electron does not repel itself.
+
+::: {.callout-tip collapse="true"}
+## If something goes wrong
+- **"unsupported operand" or `None`:** your line is missing, or it does not start with `return`.
+- **`J` and `K` are exactly the same matrix:** the letters in your line are still in the old order.
+- **"einstein sum subscripts string contains too many subscripts":** `eri` needs four letters and `P` needs two.
+- **"cannot import name":** save `my_hf.py` first, and check the spelling of the function.
+- **`solve` gives two negative numbers in the first column:** that is fine. In `P`, the minus signs cancel.
+:::
+
+**Now put the parts together.** Our molecule has one electron with spin up and one with spin down, and both have the same cloud `P`. One of them feels:
+
+- $\mathbf{h}$: its own kinetic energy, and the nuclei.
+- $2\mathbf{J}$: the repulsion from the clouds of **both** electrons. This includes its own, which is wrong.
+- $-\mathbf{K}$: exchange, only from the cloud with **its own spin**. This also removes its repulsion with itself.
+
+$$
+\mathbf{F} = \mathbf{h} + 2\,\mathbf{J} - \mathbf{K}
+$$
+
+In the book and in PySCF, the density matrix contains the electrons of both spins, so it is twice yours. That is why the book has a factor ½ in front of the exchange. The physics is the same.
+
+Save point. If you need a break, this is a good place.
+
+## Part D: the energy of a cloud (30 minutes)
+
+The energy is still missing. Think of one electron.
+
+- Its energy without the partner is the sum of `P * h`.
+- The repulsion that it feels is the sum of `P * (F - h)`, where `F` is made from the same `P`.
+
+But careful: the repulsion belongs to the *pair*. If both electrons count it in full, it is counted twice. So each electron takes **half** of it:
+
+$$
+E_{\text{one electron}} = \sum_{ij} P_{ij}\, h_{ij} + \frac{1}{2} \sum_{ij} P_{ij}\, (F_{ij} - h_{ij})
+$$
+
+1. On paper, simplify this to one sum, with $\frac{1}{2}$ in front. What is in the brackets?
+2. Now there are two electrons with the same energy. Multiply by 2, and add the repulsion of the nuclei. This short formula is the Hartree–Fock energy. Write it in your notes; you need it in a moment.
+
+## Part E: one round at a time (1 hour)
+
+Do not write a loop yet. Make a file `rounds.py`, and do the first round slowly.
+
+```{.python filename="rounds.py"}
+import numpy as np
+
+from my_hf import coulomb, density, exchange, integrals, make_molecule, solve
+
+mol = make_molecule("He", "H", 1.5, "sto-3g", charge=1)
+S, h, eri, e_nuc = integrals(mol)
+
+P = np.zeros_like(h)      # the start: no cloud at all
+F = h + 2 * coulomb(eri, P) - exchange(eri, P)
+
+# --- one round ---
+eps, C = solve(F, S)      # the best orbital in this field
+P = density(C, 1)         # its cloud
+F = h + 2 * coulomb(eri, P) - exchange(eri, P)    # what an electron feels now
+# your line: energy = the formula from part D, with e_nuc
+print("energy:", energy, " on He and H:", np.sum(P * S, axis=0))
+# --- end of the round ---
+```
+
+**What is happening?** We start with no cloud, so in the first round each electron feels only the nuclei. This is a poor guess, but it is an honest one. Then we compute the cloud, and what an electron feels in this cloud. The next round starts from there.
+
+1. Write the missing line, and run the file. Then check the energy with a pencil: print `h`, `P` and `F`, and work out the sum of part D yourself. It has four terms, and two of them are equal. Do not forget the nuclei, $2 \times 1/R$. (The 2 is the charge of helium.)
+2. Copy the lines between the two markers, and paste them below, so that the file does two rounds. Then three, four and five.
+3. Fill in this table in `notes.md`:
+
+| Round | Energy $/E_\mathrm{h}$ | Change from the round before | Part of the electron on He |
+|:--------|:----------------|:--------------------------|:--------------------------|
+| 1 | | – | |
+| 2 | | | |
+| 3 | | | |
+| 4 | | | |
+| 5 | | | |
+
+**How to know it is right:** the first energy is $-2.8010\,E_\mathrm{h}$ and the second is $-2.8437\,E_\mathrm{h}$. The energy goes down in every round, and each change is much smaller than the one before. After round 5, the energy is $-2.84528\,E_\mathrm{h}$.
+
+**Now read the physics in the last column.** In round 1, nearly the whole cloud sits on He. In round 2, a good part of it moves to H. Why? Write one sentence, using the word "repulsion".
+
+::: {.callout-tip collapse="true"}
+## If something goes wrong
+- **"energy is not defined":** your line is missing.
+- **The first energy is about −0.73:** there is still a factor ½ in your line. Two electrons, two halves.
+- **The first energy is about −4.13:** the repulsion of the nuclei is missing.
+- **The energy does not change from round to round:** the new `F` is not used. The order must be `solve`, `density`, `F`, energy.
+- **Round 1 is right, but round 2 gives −2.8413:** your line in `exchange` has the letters of `coulomb`. Go back to part C.
+- **The energies are far too low:** look at the 2 in front of `coulomb`, and the minus sign in front of `exchange`.
+:::
+
+## Part F: why not H₂? (30 minutes)
+
+Change the molecule to H₂ at $1.4\,a_0$ with `sto-3g`:
+
+```python
+mol = make_molecule("H", "H", 1.4, "sto-3g")
+```
+
+Look at the energies of the rounds. Nothing changes: round 1 is already the final answer.
+
+Is the program broken? No. **Symmetry has done all the work.** The two atoms are the same, so the two functions must have the same weight. The number of electrons fixes how large this weight is. There is nothing left to improve. A loop that is finished before it starts teaches you nothing, and that is why we used HeH⁺.
+
+Now use a richer basis set for H₂: change `sto-3g` to `6-31g`. This one has *two* functions on each atom, a tight one and a wide one. Symmetry still makes the two atoms equal. But it does not say how to mix tight and wide, so the loop has work to do. The program now prints four numbers for the parts of the electron: tight and wide on the first atom, then tight and wide on the second. Watch how they move from round to round.
+
+**How to know it is right:** with `sto-3g`, all rounds give $-1.116714\,E_\mathrm{h}$, the energy that you found with a pencil in step 6. With `6-31g`, round 1 gives about $-1.0741\,E_\mathrm{h}$ and round 5 gives about $-1.12674\,E_\mathrm{h}$.
+
+Save point.
+
+## For the weekly meeting
+
+Bring your table of rounds, and a drawing of the loop made from memory.
+
+1. Say the Fock matrix in one sentence, without symbols.
+2. Go round the loop once, with your finger on the drawing. At every arrow, say what is passed on. Which numbers change from round to round, and which never do?
+3. What does "self-consistent" mean? Is a self-consistent answer always the best answer? (Think of the box in step 3.)
+4. Why does H₂ in the smallest basis set not need the loop?
+
+Next: [your own Hartree–Fock program](step-8-my-hf.qmd).

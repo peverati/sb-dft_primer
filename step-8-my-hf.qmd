@@ -1,0 +1,256 @@
+---
+title: "Step 8: My own Hartree–Fock"
+---
+
+*Last updated: 2026-12-21 21:03*
+
+**You are here:** weeks 3–6, step 8 of 8. The question of the semester is [why H₂ breaks symmetry in Hartree–Fock, and whether DFT does the same](index.qmd#the-question-of-the-semester). You have all the parts on the table. This week you put them together, check your program against PySCF, and use it to find out what RHF gets wrong.
+
+**Time:** about 6 hours, the whole of week 6. Parts A and B are a good first half, and parts C to G a good second half. **At the end you have:** a Hartree–Fock program that you wrote yourself, and an explanation for the far end of the RHF curve.
+
+## Why it matters
+
+After this week, Hartree–Fock is not a black box any more. You can use your own program to find out **why** the RHF curve goes wrong when H₂ is stretched. And there is a practical reason too: in week 7 you will *change* this program and make it do something new. You can only change what you understand.
+
+*Reminder: no AI in this part. This is the page where it is most tempting, and where it would cost you the most.*
+
+**A warning about the book.** Please do **not** read section 3.8 of Szabo & Ostlund yet, and above all not 3.8.7. It gives away the second half of the puzzle, and you are close to finding it yourself.
+
+::: {.callout-note}
+## If it does not work in time
+Some programs work on the first evening, and some do not. If yours is still stuck at the end of week 6, two weeks after you started step 7, **you continue with PySCF.** This is part of the plan, not a failure. You will still have understood every piece, and we will find the mistake together. Parts C to F can also be done with PySCF.
+:::
+
+## Part A: write the loop (1½ hours)
+
+In `rounds.py` you copied the same lines five times. That is exactly what a loop is for. Add this function to `my_hf.py`:
+
+```python
+def run_rhf(mol, max_rounds=100, small=1e-8):
+    """Return the energy, the density matrix of one spin, and True or False."""
+    S, h, eri, e_nuc = integrals(mol)
+    n_occ = mol.nelectron // 2      # electrons of each spin
+    P = np.zeros_like(h)
+    F = h + 2 * coulomb(eri, P) - exchange(eri, P)
+    old_energy = 0.0
+
+    for n in range(1, max_rounds + 1):
+        # Your turn. In every round:
+        #   1. find the best orbital in the field F
+        #   2. make the density matrix P, with n_occ
+        #   3. make the new Fock matrix F
+        #   4. compute the total energy
+        #   5. print n and the energy
+        #   6. if the energy has changed by less than "small":
+        #          return energy, P, True
+        #   7. remember this energy as old_energy
+        pass
+
+    return energy, P, False
+```
+
+**Before you type,** write next to each of the seven lines, on paper, which line of `rounds.py` it comes from. Only lines 6 and 7 are new.
+
+Three notes. `//` divides and gives a whole number. The last line of the function is reached only if the loop never stops by itself. It then returns `False`, which means "not converged, do not trust me". And the **change** of the energy can be positive or negative, so compare its size: `abs(...)` removes the sign.
+
+Now a file to try it:
+
+```{.python filename="try_my_hf.py"}
+from my_hf import make_molecule, run_rhf
+
+mol = make_molecule("He", "H", 1.5, "sto-3g", charge=1)
+energy, P, converged = run_rhf(mol)
+print("my RHF energy:", energy, converged)
+```
+
+**How to know it is right:** the first five energies are the ones in your table from step 7. The loop stops by itself after about 7 rounds, with $-2.845278\,E_\mathrm{h}$ and `True`.
+
+If it does not work, open the hints one at a time. Try for 15 minutes before each one.
+
+::: {.callout-tip collapse="true"}
+## Hint 1: it crashes
+Read the **last** line of the error message first, then the line number above it. Then ask three questions:
+
+- Are all the lines of the loop shifted by eight spaces, and the lines under `if` by twelve?
+- Did you delete the word `pass`?
+- Does every name exist before you use it?
+:::
+
+::: {.callout-tip collapse="true"}
+## Hint 2: it runs, but the energy is wrong
+Compare with `rounds.py`, round by round. The first round that differs tells you where to look.
+
+- **Round 1 is wrong:** the energy formula, or the nuclei.
+- **Round 1 is right and round 2 is wrong:** the new `F` does not reach the next round. Is it called `F` everywhere?
+- **All rounds are the same:** you compute the orbital from `h` and not from `F`.
+:::
+
+::: {.callout-tip collapse="true"}
+## Hint 3: it never stops, or it stops at once
+- **It never stops:** line 7 is missing, so every energy is compared with 0.
+- **It stops after one round:** line 7 stands *before* line 6, so the change is always zero. Or did you forget `abs`? A large negative number is also "less than small".
+:::
+
+::: {.callout-tip collapse="true"}
+## Hint 4: still stuck
+Put the program away for a day. Then explain it aloud, line by line, to somebody or to a chair. Really: programmers do this all the time, because you hear the mistake when you say it. If that does not help, bring it to the meeting. Send your supervisor the file and one sentence: "I expected …, but I got …".
+:::
+
+Save point. This one deserves a proud message.
+
+## Part B: check it against PySCF (1½ hours)
+
+One right number can be luck. A program is trusted when it has passed many different tests. Write a file `test_my_hf.py` that computes the energy twice, with your program and with PySCF, for every row of this table:
+
+| Molecule | Basis set | Distances $R/a_0$ |
+|:------------|:--------------|:------------------------|
+| H₂ | `sto-3g` | 1.0, 1.4, 4.0 |
+| H₂ | `cc-pvdz` | 1.0, 1.4, 4.0, 8.0 |
+| HeH⁺ | `sto-3g` | 1.0, 1.5, 3.0 |
+| HeH⁺ | `cc-pvdz` | 1.0, 1.5, 3.0, 8.0 |
+| LiH | `sto-3g` | 3.0 |
+
+Here is the first row as a start:
+
+```{.python filename="test_my_hf.py"}
+from pyscf import scf
+
+from my_hf import make_molecule, run_rhf
+
+for R in [1.0, 1.4, 4.0]:
+    mol = make_molecule("H", "H", R, "sto-3g")
+    mine, P, converged = run_rhf(mol)
+    theirs = scf.RHF(mol).kernel()
+    print("H2", "sto-3g", R, mine, theirs, mine - theirs, converged)
+```
+
+Do the other rows yourself. The last one, lithium hydride, has **four** electrons. It is the hardest test, because now two electrons really have the same spin. When the program works, the printing of every round becomes annoying. Give `run_rhf` one more input, `show=False`, and print only `if show:`.
+
+**How to know it is right:**
+
+- Every difference is smaller than $10^{-6}\,E_\mathrm{h}$. Python writes $10^{-6}$ as `1e-06`.
+- `converged` is always `True`.
+- H₂ at $1.4\,a_0$ with `cc-pvdz` gives $-1.128709\,E_\mathrm{h}$. That is the very first number you saw in step 2. **Now it comes from your own program.**
+
+Write in `notes.md`, in two sentences: what did you test, and what did you *not* test?
+
+::: {.callout-tip collapse="true"}
+## If something goes wrong
+- **Right for H₂ in `sto-3g`, wrong for everything else:** the orbital is not improved from round to round. Symmetry hides this mistake in that one case, because there the first orbital is already the right one.
+- **Everything is right except LiH, which gives about −8.57:** look at your line in `exchange`. With one electron of each spin, a wrong line can hide, because an electron only has to cancel itself. With four electrons it cannot.
+- **HeH⁺ is far off, or PySCF complains about the electrons:** you forgot `charge=1`.
+- **The differences are about 0.00001:** the loop stops too early. Is `small` really `1e-8`?
+:::
+
+**Do not look it up.** Many Hartree–Fock programs can be found on the web, and Szabo & Ostlund print a complete one at the end of the book. Read them *after* yours works. Then it is fun to compare.
+
+Save point.
+
+## Part C: your curve, your program (30 minutes)
+
+In step 3 you saw that the RHF energy is much too high at large distances. You were asked only to describe it. Now you can find the reason.
+
+Make a file `stretch.py`. Compute the RHF curve of H₂ again, in `cc-pvdz`, from 0.8 to 8.0 bohr, but this time with `run_rhf`. The loop and the plot are almost the same as in `curve.py`.
+
+**How to know it is right:** the curve looks exactly like the RHF curve of step 3. At $8\,a_0$ the energy is $-0.7760\,E_\mathrm{h}$. Two separate hydrogen atoms would have about $-1.0\,E_\mathrm{h}$.
+
+::: {.callout-tip collapse="true"}
+## If your own program is not ready
+Use `scf.RHF(mol).kernel()` in place of `run_rhf(mol)`. The rest of this step is the same.
+
+Do not go further out than about 12 bohr with your own program. When the atoms are very far apart, bonding and antibonding have almost the same energy, and a simple loop like ours can get lost.
+:::
+
+## Part D: open the determinant (45 minutes)
+
+In step 6 you marked a line: in RHF the space part of H₂ is $\sigma(1)\,\sigma(2)$. Both electrons are in the same orbital. And from step 5 you know that $\sigma$ is $a + b$, times a number that we leave out here.
+
+With pen and paper:
+
+1. Write $\bigl[a(1) + b(1)\bigr]\bigl[a(2) + b(2)\bigr]$ and multiply it out. You get four terms.
+2. For each term, draw the two atoms and put the electrons where the term says.
+3. Sort the terms into two groups.
+
+::: {.callout-note collapse="true"}
+## Open this after you have drawn your own picture
+![The four terms. Left circle: atom A. Right circle: atom B.](images/step-8-four-places.svg){fig-alt="Four rows. In the first two rows both electrons are on the same atom. In the last two rows there is one electron on each atom." width="65%"}
+
+- **Both electrons on the same atom.** One atom is H⁻ and the other is a bare proton, H⁺. These terms are called **ionic**.
+- **One electron on each atom.** Two neutral hydrogen atoms. These terms are called **covalent**.
+:::
+
+Now look at the numbers in front of the four terms. They are all the same. So RHF says: *half of the time, both electrons are on the same atom.*
+
+It is like throwing two coins. Each electron chooses left or right, without looking at the other one. In half of the throws, both coins show the same side. You know the reason from step 6: each electron feels only the average of the other, and cannot react to it.
+
+**Think about it:** near the bond length, is this so bad? And when the atoms are 8 bohr apart?
+
+Here is the same question, answered by the exact calculation:
+
+![The chance of finding both electrons on the same atom, for H₂ in the smallest basis set. In RHF it is always one half. In the exact answer it goes smoothly to zero.](images/step-8-ionic-share.svg){fig-alt="A dashed horizontal line at 0.5 for RHF, and a smooth curve for the exact answer that falls from about 0.44 to zero as the distance grows." width="75%"}
+
+Notice that RHF never changes its mind. It cannot. With one shared orbital and two equal atoms, one half is the only possible answer.
+
+*(When the two functions overlap, "on this atom" is not perfectly clear. For this figure they were adjusted a little, so that they do not overlap.)*
+
+## Part E: predict the energy (30 minutes)
+
+If this explanation is right, you can **predict** the RHF energy of the stretched molecule without running any loop. That is a much stronger test than a nice story.
+
+Take $R = 10\,a_0$ in the basis `sto-3g`, where these are the energies of the separate pieces:
+
+| Piece | Energy |
+|:--|:--|
+| one H atom | −0.4666 $E_\mathrm{h}$ |
+| H⁻, with two electrons | −0.1586 $E_\mathrm{h}$ |
+| H⁺, with no electron | 0 |
+
+1. **Covalent half:** what is the energy of two H atoms?
+2. **Ionic half:** what is the energy of H⁻ and H⁺? Add their attraction, $-1/R$.
+3. RHF is half of one and half of the other. Take the average.
+4. Now run your program: H₂, `sto-3g`, $R = 10\,a_0$.
+
+**How to know it is right:** your prediction and your program agree to about $0.0002\,E_\mathrm{h}$, at $-0.596\,E_\mathrm{h}$. If you forgot the $-1/R$, you are off by $0.05\,E_\mathrm{h}$.
+
+So the far end of the RHF curve is not a numerical error. It is a **wrong picture of the electrons**, and you can calculate exactly how wrong it is.
+
+## Part F: is stretching always a problem? (15 minutes)
+
+Run your program for HeH⁺ in `cc-pvdz` at $8\,a_0$, and compare the energy with one helium atom:
+
+```python
+from pyscf import gto, scf
+
+print(scf.RHF(gto.M(atom="He", basis="cc-pvdz", verbose=0)).kernel())
+```
+
+The two energies are almost the same: stretching HeH⁺ is no problem for RHF. Where are the two electrons of HeH⁺ when the atoms are far apart? Why can one shared orbital describe this, but not two separate hydrogen atoms? Write two sentences.
+
+## Part G: half a page (30 minutes)
+
+Write half a page in `notes.md`: **"What Hartree–Fock does, and what it gets wrong for stretched H₂."** Write it for a friend who has done only general chemistry. Use no formulas. These words should appear: orbital, cloud, average, loop.
+
+Then look at the question from step 4 that you copied to your notes in step 5. How much of it can you answer now?
+
+Save point: `git add .` and then `git commit -m "My own Hartree-Fock"`.
+
+## For the weekly meeting
+
+Bring your program, your test table and the half page.
+
+1. Explain in two minutes what Hartree–Fock does. No formulas.
+2. How sure are you that your program is right? What convinces you most?
+3. Why does RHF put both electrons on the same atom half of the time?
+4. How did you check that this really explains the energy?
+
+**Well done.** You have opened the box, rebuilt what was inside, and found a real fault in it with your own hands.
+
+## A question to take with you
+
+The trouble came from one word: *restricted*. Both electrons had to use the same orbital. You can see it in your own program: the 2 in `2 * coulomb(eri, P)` says that both electrons have the same cloud.
+
+**What would happen if each electron could have its own orbital? And if it has this freedom at every distance, why did your curves in step 3 stay together at first, and separate only later?**
+
+Do not look for the answer yet. Write down your best guess, with a date. In week 7 we start there.
+
+Next: [two orbitals](step-9-two-orbitals.qmd).
