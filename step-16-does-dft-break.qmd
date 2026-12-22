@@ -1,0 +1,228 @@
+---
+title: "Step 16: Does DFT break the symmetry?"
+---
+
+*Last updated: 2026-12-21 21:09*
+
+**You are here:** weeks 12–14, last of three steps. The question of the semester is [why H₂ breaks symmetry in Hartree–Fock, and whether DFT does the same](index.qmd#the-question-of-the-semester). **This is the week in which you answer the second half.**
+
+**Time:** about 6 hours, one week. **At the end you have:** your own answer, with a table, two figures and the checks that support it.
+
+## Why it matters
+
+Everything you have learned this semester comes together here: the pushed guess, the critical distance, the stability test, FCI as the judge, and the four functionals. You know enough now to do this experiment properly. This page tells you *how* to look. It does not tell you what you will find.
+
+*Reminder: no AI in this part. Nobody can take this result away from you if you found it yourself.*
+
+## Part A: predict first (30 minutes)
+
+At the end of step 13 you wrote down a prediction. Since then you have learned what is inside a functional. So make a new and sharper one. Copy this table into `notes.md`:
+
+| | Breaks it? | Critical distance, compared with HF | My reason |
+|:--|:--|:--|:--|
+| HF | yes (step 4) | – | – |
+| LDA | | | |
+| PBE | | | |
+| PBE0 | | | |
+
+The third column can be *shorter*, *equal* or *longer*. A guess with a reason is good. A guess without a reason is also allowed, but write "no reason". For ideas, look at your three sentences about exact exchange, and at the last question of step 13.
+
+**Now commit, before you calculate anything:** `git add .` and `git commit -m "My prediction for DFT"`. The date of the commit proves that you predicted first.
+
+You do not lose anything if you are wrong. A wrong prediction with a clear reason teaches you more than a lucky one.
+
+## Part B: the tools (1¼ hours)
+
+You need two kinds of calculation for each functional: a **symmetric** one, which cannot break the symmetry, and a **free** one with your pushed guess. Make a new file. The first function is given:
+
+```{.python filename="dft_h2.py"}
+import numpy as np
+from pyscf import dft, fci, gto, scf
+
+functionals = {"HF": "hf", "LDA": "svwn", "PBE": "pbe", "PBE0": "pbe0"}
+
+# copy make_molecule(R, basis) here
+
+
+def symmetric(R, xc, basis="cc-pvtz", level=3):
+    """Restricted Kohn-Sham: both electrons share one orbital."""
+    mf = dft.RKS(make_molecule(R, basis), xc=xc)
+    mf.grids.level = level
+    mf.level_shift = 0.3
+    mf.max_cycle = 200
+    mf.kernel()
+    if not mf.converged:
+        print("not converged:", R, xc)
+    return mf
+
+
+def free(R, xc, basis="cc-pvtz", level=3):
+    """Unrestricted Kohn-Sham with a pushed guess."""
+    mol = make_molecule(R, basis)
+    mf = dft.UKS(mol, xc=xc)
+    mf.grids.level = level
+    mf.conv_tol = 1e-12
+    mf.max_cycle = 200
+    # your turn, as in steps 3 and 13:
+    #   1. get the initial guess and push it
+    #   2. run from the pushed guess
+    #   3. print a warning if it did not converge
+    #   4. return mf
+```
+
+Two lines may look strange. `level_shift` makes the loop calmer at long distances, where some functionals jump back and forth and never stop. It changes the *way* to the answer, not the answer. And `conv_tol = 1e-12` is the strict test that you used in step 13.
+
+**Test the tools before you use them.** Use the one case where you know the result:
+
+```python
+print(free(4.0, "hf", "cc-pvdz").e_tot)
+print(symmetric(4.0, "hf", "cc-pvdz").e_tot)
+```
+
+1. The first number must be your UHF energy with the pushed guess from step 3.
+2. The second number must be your RHF energy from step 3.
+3. At $R = 1.4\,a_0$ both functions must give the same energy, for all four functionals.
+
+If one of these fails, stop and repair it. **A tool that fails on a known case cannot be trusted on an unknown one.**
+
+::: {.callout-tip collapse="true"}
+## If something goes wrong
+- **Test 1 gives the RHF energy:** the push is missing or incomplete. The two lines are `guess[0][n:, n:] = 0` and `guess[1][:n, :n] = 0`, with `n = mol.nao // 2`. Did you give `guess` to `kernel`? And do not make the push weaker: a small push may slide back to the symmetric answer.
+- **Test 3 differs in the eighth decimal:** that is fine.
+- **"'NoneType' object has no attribute 'e_tot'":** the function has no `return mf`.
+:::
+
+## Part C: the experiment (1½ hours)
+
+### The curves
+
+Use the distances of step 3, from 0.8 to 8 bohr in steps of 0.2, and the basis set `cc-pvtz`. For each functional, calculate the symmetric energy, the free energy, and $\langle S^2 \rangle$ of the free one. Test your loop with three distances first. The full run takes about a minute.
+
+Make two figures:
+
+1. **Energy** against distance. Give each functional one colour. Draw the symmetric curve dashed and the free curve solid. If it becomes too crowded, use one panel for each functional.
+2. **$\langle S^2 \rangle$** against distance, with four curves.
+
+Look at them for a while. Then answer the first column of your table: **does it break the symmetry?** Yes or no, for each functional.
+
+If a dashed and a solid curve never separate, that is a result too. But then check the push first.
+
+::: {.callout-note collapse="true"}
+## A careful remark about ⟨S²⟩ in DFT
+The number that PySCF prints belongs to the determinant of the *imaginary* electrons of Kohn and Sham, not to the real wavefunction. So in DFT we do not use its exact value to judge the answer. We use it as a witness that says "the two electrons have different orbitals". For that, it works very well.
+:::
+
+### The critical distances
+
+For each functional that breaks the symmetry, find the critical distance in two independent ways.
+
+**1. Your own rule from step 4**, with the same small amount as then. Use steps of 0.02, and only near the interesting region.
+
+**2. The stability test from step 10.** It works for DFT in the same way:
+
+```python
+mf = symmetric(R, xc)
+_, _, _, stable = mf.stability(external=True, return_status=True)
+print(R, stable)
+```
+
+Again, start with large steps and then make them smaller.
+
+| | Exact exchange | $R_\mathrm{c}/a_0$, my rule | $R_\mathrm{c}/a_0$, stability |
+|:--|:--|:--|:--|
+| LDA | 0 % | | |
+| PBE | 0 % | | |
+| PBE0 | 25 % | | |
+| HF | 100 % | | |
+
+Here $R_\mathrm{c}$ is the critical distance. Write your step size below the table. If you find no critical distance, write "none up to 8".
+
+**How to know it is right:** the row for HF agrees with your own numbers from steps 4 and 10 for `cc-pvtz`. In each row, the two methods agree within a few hundredths if your rule uses $\langle S^2 \rangle$. If it uses an energy difference, the gap can be larger, up to about 0.2. Your rule always comes *later* than the stability test, never earlier. Why?
+
+Commit your table and figures now, before you interpret them.
+
+## Part D: is it real? (45 minutes)
+
+You know this question from step 4. In DFT there are two settings to test. Choose **two** functionals, and find their critical distances with the stability test once more:
+
+| | cc-pVDZ, level 3 | cc-pVTZ, level 3 | cc-pVTZ, level 5 |
+|:--|:--|:--|:--|
+| 1st: | | | |
+| 2nd: | | | |
+
+How much does the critical distance move when you change the basis set? When you change the grid? And how much does it move when you change the *functional*? Write one sentence that compares these three numbers. It is an important sentence for your report.
+
+## Part E: ask the judge (1¼ hours)
+
+FCI in the same basis set is the judge, as always. Make one more figure. Plot the **error**, your energy minus the FCI energy, against the distance, for the four *free* curves. The label is:
+
+```python
+plt.ylabel(r"$(E - E_\mathrm{FCI})/E_\mathrm{h}$")
+```
+
+Then answer these questions in `notes.md`, with numbers:
+
+1. Which method is best near the bond length?
+2. Which method is best at 8 bohr?
+3. Is any DFT energy *below* the FCI energy? Is that allowed? (Look at the end of part C in step 14.)
+4. At 6 bohr, compare the symmetric and the free energy of PBE with FCI. Which one is closer?
+
+Question 4 brings you back to the symmetry dilemma of step 10. Think about these two sentences:
+
+> "The energy got better, so the calculation got better."
+>
+> "The symmetry is wrong, so the calculation is wrong."
+
+Is one of them right? Both? Neither? Write down what *you* think, and separate it from what you *saw*. There is no single correct answer here, and experts still discuss it.
+
+::: {.callout-tip collapse="true"}
+## Hint, if you do not know where to begin
+Ask first: what do I need the calculation *for*? If you want the energy that is needed to break the bond, which answer helps you? If you want to know where the spin-up electron is, which answer misleads you?
+:::
+
+## Part F: your answer (30 minutes)
+
+Open your prediction from part A and put the results next to it. Do not change the prediction.
+
+1. What did you predict correctly? For the right reason?
+2. What surprised you?
+3. Is there a pattern in your table of critical distances? Look at the column "Exact exchange". Say what you see, and be careful: you have only four rows. What else differs between them?
+
+Then answer the question of the semester, in at most five sentences. **Why does H₂ break symmetry in Hartree–Fock, and does DFT do the same?**
+
+While you write, think about the exact functional, the one that nobody has. Would *it* give an energy curve with a sharp point?
+
+Make a save point: `git add .` and then `git commit -m "My answer: does DFT break the symmetry?"`.
+
+## Optional extra: turn the knob again
+
+::: {.callout-note collapse="true"}
+## Only if you have an hour left
+
+In step 15 you made your own functional, with a part $a$ of exact exchange. Use the same recipe here:
+
+```python
+xc = f"{a}*HF + {1 - a}*PBE, PBE"
+```
+
+Find the critical distance with the stability test for $a = 0, 0.25, 0.5, 0.75$ and $1$, in steps of 0.02. Plot it against $a$. The labels are `r"$a$"` and `r"$R_\mathrm{c}/a_0$"`.
+
+**How to know it is right:** $a = 0$ is your PBE value, and $a = 0.25$ is your PBE0 value.
+
+Then compare your value for $a = 1$ with the one for HF. Both have 100 % exact exchange. Are they the same? What is the difference between the two methods?
+
+Bring this figure to the meeting. It is the first figure of your research project.
+:::
+
+## For the weekly meeting
+
+Bring your prediction, the table, the three figures and your five sentences.
+
+1. Does DFT break the symmetry? Does the functional matter? Give the numbers, and say how sure you are.
+2. How did you check that it is not an accident of the basis set, the grid or the starting guess?
+3. What did you predict, and what do you say now?
+4. A friend says: "The broken solution has the better energy, so I trust everything it tells me." What do you answer?
+
+**Well done.** In January this question was a sentence on a web page. Now you have your own answer. Next week you tell it to others.
+
+Next: [tell the story](step-17-tell-the-story.qmd).

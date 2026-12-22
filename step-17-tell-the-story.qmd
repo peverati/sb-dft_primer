@@ -1,0 +1,196 @@
+---
+title: "Step 17: Tell the story"
+---
+
+*Last updated: 2026-12-21 21:09*
+
+**You are here:** week 15, the last step. The question of the semester is [why H₂ breaks symmetry in Hartree–Fock, and whether DFT does the same](index.qmd#the-question-of-the-semester). You can answer it. Now you make other people understand your answer.
+
+**Time:** about 6 hours. **At the end you have:** a talk of 10 to 12 minutes, and a complete first version of a report of four pages.
+
+## Why it matters
+
+A result that nobody understands does not count for much. And there is a second reason, which is more useful for you: you find out what you really understand when you explain it.
+
+You are not starting from zero. You have your figures, your half page from step 4, your sentences from steps 11, 13 and 16, and your notes. **This week you do not calculate anything new.** You choose, you put things in order, and you leave things out.
+
+*Reminder: no AI in this part. Not for the text, not for the slides, and not for correcting your English. Simple sentences are good sentences. Your supervisor will help you with the language.*
+
+## Part A: one sentence and four figures (1 hour)
+
+**First, one sentence.** Finish it on paper: "When you stretch H₂, …". It must contain your main result. If someone remembers only this sentence from your talk, you have done well. You will probably need five attempts.
+
+**Then choose your figures.** The story has five parts, and each figure must help with one of them:
+
+![The story in five parts. Each part answers a question that the part before left open.](images/step-17-story.svg){fig-alt="Five boxes connected by arrows, from top to bottom. The puzzle: what happens when we stretch H2? The reason: why does Hartree-Fock have a sharp point? The name: what kind of change is this? The test: does DFT do the same? The meaning: what can we trust?" width="70%"}
+
+Go through all the figures that you made since week 1. Choose **four, or five at most**. These are good candidates:
+
+- the energy curves of RHF, UHF and FCI (step 4)
+- one valley becoming two (step 10)
+- the straight line of $\langle S^2 \rangle$, or the log-log plot (step 13)
+- the curves or the $\langle S^2 \rangle$ of the four functionals (step 16)
+- your table of critical distances (step 16)
+
+You will feel sorry for the ones you leave out. That is normal. They were not wasted: they are why you understand the others.
+
+Make the chosen figures again, all in the same style: the same colour for the same method everywhere, the same name for the same quantity, and letters that can be read from the last row. This line, placed before the first plot, makes all text larger:
+
+```python
+plt.rcParams.update({"font.size": 14})
+```
+
+## Part B: the talk (2 hours)
+
+You have 10 to 12 minutes. That is about eight slides, not more. Here is a plan. The middle column is the question that the slide answers.
+
+| Slide | Question | Minutes |
+|:--|:--|:--|
+| 1. Title | Who are you, and what is the question? | ½ |
+| 2. The puzzle | What happens to the energy when we stretch H₂? | 2 |
+| 3. The reason | Why must Hartree–Fock choose, and why does the exact answer not have to? | 2 |
+| 4. The sharp point | How does one valley become two? | 1½ |
+| 5. The name | Why is this called a mean-field transition, and why is it not a real phase transition? | 1½ |
+| 6. The test | What is DFT, in two sentences? What did I change, and what did I keep? | 1 |
+| 7. The result | Does DFT do the same, and does the functional matter? | 2 |
+| 8. The meaning | What do I know now, how sure am I, and what comes next? | 1 |
+
+Some rules that help everyone:
+
+- **Write the message as the title of the slide.** Not "Results", but a whole sentence that says what one should see.
+- **One figure on each slide**, and few words. People cannot read and listen at the same time.
+- **Explain the axes before the curves.** "Here is the distance between the atoms. Here is the energy. Lower is better." It takes ten seconds, and without it you lose half of the audience.
+- **Do not show code.** Do not tell the story in the order in which you did the work. Tell it in the order in which it is easy to understand.
+- **Learn the first two sentences and the last one by heart.** Say everything else freely.
+
+### Rehearse three times
+
+1. **Alone, aloud, standing up, with a clock.** Aloud is important. In your head every talk is short and perfect. Do not stop when you make a mistake.
+2. **Alone again, the next day.** Shorten it first. Almost every first version is too long.
+3. **In front of a friend who does not do quantum chemistry.** Afterwards ask only: "What was the main message?" If the answer is not your sentence from part A, change the talk, not the friend.
+
+::: {.callout-tip collapse="true"}
+## If you are nervous
+- Everyone is. Speak slowly, and stop for a moment after each slide. A pause feels long only to you.
+- If you lose the thread, look at the figure and say what is on its axes. The rest comes back.
+- "I do not know, but I would test it like this…" is a very good answer to a question.
+:::
+
+### Questions you should be ready for
+
+Write two or three sentences for each.
+
+1. Which of your curves is right, and how do you know?
+2. Does a real H₂ molecule break its symmetry?
+3. How do you know that the sharp point is not an error in your program?
+4. Which functional should I use?
+5. Where did you learn that? (Name the source.)
+
+## Part C: the report (2½ hours)
+
+Four pages, with figures and references. That is about 1200 words, so it is short. Write complete sentences, but simple ones.
+
+| Section | What goes in | Length |
+|:--|:--|:--|
+| Title, name, date | A title that says something | – |
+| Summary | The question, what you did, the answer with one number. Write this **last**. | 5 sentences |
+| 1. The question | What happens when H₂ is stretched, and why it matters | ½ page |
+| 2. What I did | Methods, basis set, grid, functionals, how you found the critical distance. Someone else must be able to repeat it. | ½ page |
+| 3. What I saw | Your figures and your table, described with numbers | 1½ pages |
+| 4. What I think it means | One determinant must choose; mean field; what changes from one functional to another; the symmetry dilemma | 1 page |
+| 5. What I do not know | Open questions, and what you did not check | ¼ page |
+| References | See below | ¼ page |
+
+Start with section 3, because you have it already: put the figures in and describe them. Then 2, 4, 1, 5, and the summary at the end.
+
+### What I saw, and what I think
+
+This is the most important rule in scientific writing, and you have practised it since step 4. Facts go into section 3, explanations into section 4. Let your verbs help you:
+
+| I saw it | I think it |
+|:--|:--|
+| "The UHF energy is lower than the RHF energy from … bohr on." | "This suggests that …" |
+| "The value changed by … when I used a larger basis set." | "A possible reason is …" |
+| "All calculations converged." | "I expect that …" |
+
+And there is a third kind: what you **read**. Then you give the source.
+
+Now test yourself. Take a coloured pencil, and mark every sentence in your section 3 that contains *because*, *therefore* or *probably*. Most of them belong in section 4.
+
+### References
+
+You need about six to eight. Only cite what you have at least opened. The first list has things you have read, and the second has the sources of the methods you used.
+
+- Coulson and Fischer (1949), from step 10
+- Burke and Wagner (2013), from step 14
+- Szabo and Ostlund, *Modern Quantum Chemistry*
+
+For the methods:
+
+- The program: Q. Sun and others, *The Journal of Chemical Physics* **153**, 024109 (2020), [doi.org/10.1063/5.0006074](https://doi.org/10.1063/5.0006074)
+- The functionals: the three papers in the last box of [step 15](step-15-functionals.qmd)
+- The basis sets cc-pVDZ and cc-pVTZ: T. H. Dunning Jr., *The Journal of Chemical Physics* **90**, 1007–1023 (1989), [doi.org/10.1063/1.456153](https://doi.org/10.1063/1.456153)
+- If you write about the foundations of DFT: P. Hohenberg and W. Kohn, *Physical Review* **136**, B864–B871 (1964), [doi.org/10.1103/PhysRev.136.B864](https://doi.org/10.1103/PhysRev.136.B864), and W. Kohn and L. J. Sham, *Physical Review* **140**, A1133–A1138 (1965), [doi.org/10.1103/PhysRev.140.A1133](https://doi.org/10.1103/PhysRev.140.A1133)
+
+Zotero can write the list for you. Check it by hand: wrong capital letters and missing page numbers are common.
+
+## Part D: the checklist (30 minutes)
+
+Print this list, or copy it into `notes.md`. Go through it for the talk *and* for the report.
+
+**Figures**
+
+- [ ] Every axis has a label, written as quantity / unit, such as $R/a_0$ or $E/E_\mathrm{h}$.
+- [ ] A quantity without a unit, such as $\langle S^2 \rangle$, has a label without a unit.
+- [ ] Each method has the same colour and the same name in all figures.
+- [ ] The text in the figure is readable at the size at which it is printed.
+- [ ] The caption says what is shown, with which basis set and which functional.
+- [ ] The text mentions every figure and says what to look at.
+
+**Numbers**
+
+- [ ] Every number with a unit has its unit.
+- [ ] You give only as many decimals as you can defend. With steps of 0.02 there is no third decimal.
+- [ ] The numbers in the text, the table and the figures agree.
+
+**Methods**
+
+- [ ] The basis set, the grid level and the functional are named, with the keyword.
+- [ ] The versions of Python and PySCF are given.
+- [ ] You say how you found the broken solution: the pushed guess.
+- [ ] You say how you defined the critical distance.
+- [ ] You say what you tested: convergence of the loop, stability, basis set, grid.
+
+**Honesty**
+
+- [ ] What you saw, what you think and what you read are kept apart.
+- [ ] There is a sentence about what you did *not* check.
+- [ ] Nowhere does it say that H₂ itself has a phase transition.
+- [ ] Every idea that is not yours has a reference.
+- [ ] No sentence is copied.
+
+Make your last save point of the semester: `git add .` and then `git commit -m "Talk and first version of the report"`.
+
+Your first version does not have to be perfect. Your supervisor will read it and write comments, and then you make a second version. That is how every paper is written.
+
+## A last look: the question that is still open
+
+Look once more at your table of critical distances. It has four rows. But there are hundreds of functionals.
+
+- Can one *predict* where a functional will break the symmetry, without running the calculation?
+- What exactly decides it: the fraction of exact exchange, the correlation part, or both?
+- Is the critical exponent the same for every functional?
+- Is it the same story for other bonds, or for molecules in which two metal atoms share electrons?
+
+Nobody has given you the answers on this website, and that is on purpose. **This is where the course ends and your research project begins.** You now have what you need: a question, tools that you have tested, and the habit of not believing a number too early.
+
+Write down which of these questions you find most interesting, and why. Add one of your own.
+
+## For the last meeting
+
+1. Give your talk. Then we talk about it, first about what was good.
+2. What do you understand now that you did not understand in January?
+3. Which part of the semester was the hardest? What would have helped?
+4. Which open question do you want to work on first?
+
+**Congratulations.** In week 1 you typed your first command. Since then you have written your own Hartree–Fock program, solved a model by hand, met a phase transition, and tested DFT. That is a real piece of science, and it is yours.

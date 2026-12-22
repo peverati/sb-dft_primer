@@ -1,0 +1,247 @@
+---
+title: "Step 14: What is DFT?"
+---
+
+*Last updated: 2026-12-21 21:09*
+
+**You are here:** weeks 12–14, first of three steps. The question of the semester is [why H₂ breaks symmetry in Hartree–Fock, and whether DFT does the same](index.qmd#the-question-of-the-semester). You have answered the first half. Today the second half begins: you meet DFT and run it for the first time.
+
+**Time:** about 6 hours, one week. **At the end you have:** a picture of the electron density of H₂, and your first DFT energy next to your Hartree–Fock energy.
+
+## Why it matters
+
+Most calculations in chemistry today use DFT, **density functional theory**. It is fast, and often good. But is it safe when a bond is stretched? You are now one of the few beginners who can ask this question properly, because you know what can go wrong in Hartree–Fock.
+
+And here is good news. **You already know most of DFT.** The loop is the one you wrote yourself. Only one term changes.
+
+*Reminder: no AI in this part. The ideas of this week are strange at first, for everybody. Write your questions down and bring them.*
+
+## Part A: read the map again (1 hour)
+
+In the holidays you read K. Burke and L. O. Wagner, "DFT in a nutshell", *International Journal of Quantum Chemistry* **113**, 96–101 (2013), [doi.org/10.1002/qua.24259](https://doi.org/10.1002/qua.24259). It is in the Zotero group. Read it once more, now with a pencil.
+
+- **Look for:** Figure 1. In December it was a picture. Now you have made such curves yourself. Which of its curves do you recognise?
+- **Look for:** the words *density*, *Kohn–Sham* and *exchange-correlation*. Underline the sentence that explains each one best.
+- **Skip:** the derivations and the footnotes.
+
+Write three things in `notes.md`: one thing you understand now and did not understand in December, one thing you still do not understand, and one question. Parts B and C may answer it.
+
+## Part B: look at the density (1½ hours)
+
+A wavefunction for two electrons depends on *six* numbers: three coordinates for each electron. For ten electrons there are thirty. Nobody can draw that.
+
+The **electron density** is much simpler. It is written $\rho$ (the Greek letter "rho"), and it tells you how much electron there is at each point in space. It depends on only *three* numbers, $x$, $y$ and $z$, for any number of electrons.
+
+For H₂ with both electrons in one orbital $\psi$, the density is
+
+$$\rho = 2\,|\psi|^2$$
+
+The 2 is there because there are two electrons. In step 9 you plotted the orbitals of UHF along the line through the two atoms. Now do the same with the density. Copy `make_molecule(R, basis)` from step 4 into a new file:
+
+```{.python filename="density.py"}
+import matplotlib.pyplot as plt
+import numpy as np
+from pyscf import dft, scf
+
+# copy make_molecule(R, basis) here, with its import line
+
+
+def density_at(mol, mf, points):
+    """Electron density of H2 at each point, for a finished RHF or RKS run."""
+    functions = mol.eval_gto("GTOval", points)  # basis functions at the points
+    psi = functions @ mf.mo_coeff[:, 0]         # the occupied orbital
+    # your line: return the density
+
+
+R = 1.4
+mol = make_molecule(R, "cc-pvdz")
+hf = scf.RHF(mol)
+hf.kernel()
+
+z = np.linspace(-3, R + 3, 300)
+points = np.zeros((300, 3))
+points[:, 2] = z
+rho = density_at(mol, hf, points)
+```
+
+Plot `rho` against `z`. The labels are `r"$z/a_0$"` and `r"$\rho/a_0^{-3}$"`. The unit is "electrons per volume", and we measure volume in $a_0^3$.
+
+Then make the same plot for $R = 4.0\,a_0$.
+
+**How to know it is right:** the density is never negative. It has two equal peaks, one at each atom. For $R = 1.4\,a_0$ the peaks are a little below 0.35, and the density in the middle is about 0.26.
+
+Look at your plot as if you knew nothing about the molecule. **Can you see where the atoms are?** Can you see how far apart they are? If someone added up the density over all space, what number would they get?
+
+You have just read the molecule from its density. Keep that thought for part C.
+
+::: {.callout-tip collapse="true"}
+## If something goes wrong
+- **The curve goes below zero:** you plotted the orbital, not its square.
+- **The peaks are near 0.17:** the factor 2 is missing.
+- **There is only one peak:** does your line run through both atoms? The third column of `points` must hold `z`.
+- **"mf.mo_coeff is None":** the calculation has not run yet. Call `kernel()` first.
+:::
+
+## Part C: the idea (45 minutes)
+
+There is no code in this part. Read it slowly, twice.
+
+### The density is enough
+
+In 1964 Pierre Hohenberg and Walter Kohn proved something surprising:
+
+> **The density of the ground state contains all the information. In principle, the exact energy follows from the density alone.**
+
+You do not need the proof. But notice what it says. You could read the atoms from the density, and the number of electrons too. So the density tells you which molecule it is, and the molecule fixes everything else.
+
+A rule that takes a whole function, such as the density, and gives back one number, such as the energy, is called a **functional**. This is where the name comes from: density *functional* theory.
+
+There is a catch. The proof says that the functional *exists*. It does not say what it looks like.
+
+### The trick of Kohn and Sham
+
+One part of the energy is very hard to get from the density: the kinetic energy, the energy of motion. In 1965 Walter Kohn and Lu Jeu Sham found a way around it.
+
+Imagine electrons that do not repel each other at all. They do not exist, but they are easy to calculate: one determinant is enough. Now choose them so that **they have the same density as the real electrons**. Calculate the kinetic energy from *their* orbitals. It is not quite the real one, but it is usually close.
+
+Everything that is still missing goes into one last term. It is called the **exchange-correlation energy**, $E_\mathrm{xc}$.
+
+![Three terms are built in the same way. Only the last one is different.](images/step-14-one-term.svg){fig-alt="Two stacks of four boxes, Hartree-Fock on the left and Kohn-Sham DFT on the right. Kinetic energy, attraction to the nuclei and repulsion between the electrons are the same in both. The last box is exchange in Hartree-Fock and exchange-correlation in Kohn-Sham DFT." width="85%"}
+
+Compare the two Fock matrices, for the spin-up electron. The first is from your own program:
+
+$$\text{Hartree–Fock:}\quad F_\uparrow = h + J - K_\uparrow$$
+
+$$\text{Kohn–Sham:}\quad F_\uparrow = h + J + V_{\mathrm{xc},\uparrow}$$
+
+Here $h$ is `h`, $J$ is what your function `coulomb` gives for both electrons together, and $K_\uparrow$ is what `exchange` gives for spin up. The rest of the loop is the same: guess, build $F$, solve, new density, again, until it stops changing.
+
+### Exact in principle, approximate in practice
+
+If somebody gave us the exact $E_\mathrm{xc}$, Kohn–Sham DFT would give the **exact** energy. For stretched H₂ too.
+
+Nobody has it. So people build approximations, and each approximation has a name. When a chemist says "I used the PBE functional", they mean: "I used this recipe for the one term that nobody knows".
+
+::: {.callout-important}
+## Two different sentences
+"DFT is exact" is about the theory. "This DFT calculation is wrong by 10 kcal/mol" is about an approximate functional. Both can be true. When someone says "DFT fails", always ask: *which functional?*
+:::
+
+One warning follows from this. In Hartree–Fock the energy can never be below the exact one; you know this as the variation principle. With an approximate functional **that protection is gone**. A DFT energy *can* be too low.
+
+## Part D: your first DFT calculation (1¼ hours)
+
+In PySCF the change is as small as the one from RHF to UHF. `RKS` means "restricted Kohn–Sham", and `xc` is the name of the functional:
+
+```python
+ks = dft.RKS(mol, xc="svwn")
+ks.kernel()
+```
+
+The name `svwn` stands for the simplest functional of all. It is called **LDA**. Next week you will learn what is inside. Today it is only a name.
+
+1. Run it for $R = 1.4\,a_0$ in the same file, and print both energies, HF and LDA.
+2. Draw the two densities in one figure. Your function `density_at` works for `ks` too.
+3. Do both again for $R = 4.0\,a_0$.
+4. Fill in this table in `notes.md`. Take the FCI energies from step 3.
+
+| $R/a_0$ | HF, $E/E_\mathrm{h}$ | LDA, $E/E_\mathrm{h}$ | FCI, $E/E_\mathrm{h}$ |
+|:--|:--|:--|:--|
+| 1.4 | | | |
+| 4.0 | | | |
+
+**How to know it is right:** for $R = 1.4\,a_0$ and `cc-pvdz`, the LDA energy is $-1.1315\,E_\mathrm{h}$. The two density curves at 1.4 are so similar that you have to look twice.
+
+**A second check, and a nice one.** Hartree–Fock is itself a possible choice for the last term. Run `dft.RKS(mol, xc="hf")`. What should come out? Compare it with `hf`, to eight decimals.
+
+Here you used the *restricted* version, so both electrons share one orbital. You know from Hartree–Fock that this is not the whole story. **Be patient.** We come to it in step 16.
+
+::: {.callout-tip collapse="true"}
+## If something goes wrong
+- **The LDA energy is near −1.04:** check the name. It is `svwn`, not `lda`. Next week you will see why.
+- **"name 'dft' is not defined":** add `dft` to the line `from pyscf import ...`.
+- **Your FCI number belongs to another basis set:** use the values for `cc-pvdz`.
+:::
+
+## Part E: the grid (1 hour)
+
+There is one practical thing that is new in DFT. The terms in Hartree–Fock can be calculated with exact formulas. The term $E_\mathrm{xc}$ cannot. The computer evaluates it at many points in space, multiplies each value by a **weight** (the bit of space that belongs to that point), and adds up. The points are called the **grid**.
+
+![A drawing of the idea. The points are close together near the atoms, where the density changes fast.](images/step-14-grid.svg){fig-alt="Many small dots arranged in rings around two atoms. The rings are close together near each atom and further apart outside." width="75%"}
+
+More points give a better answer and need more time. PySCF has levels from 0 (coarse) to 9 (very fine). If you say nothing, it uses level 3.
+
+You can test a grid with something you know: the density must add up to 2 electrons.
+
+```python
+for level in range(6):
+    ks = dft.RKS(mol, xc="svwn")
+    ks.grids.level = level
+    ks.kernel()
+    rho = density_at(mol, ks, ks.grids.coords)
+    # your lines:
+    #   1. multiply rho by ks.grids.weights and add everything up
+    #   2. print the level, the number of points len(rho),
+    #      the number of electrons, and the energy with 7 decimals
+```
+
+**How to know it is right:** the number of points grows, and the number of electrons gets closer to 2. For level 0 it is wrong in the third decimal.
+
+Now decide: from which level on is the energy good to $10^{-5}\,E_\mathrm{h}$? Write one sentence in `notes.md`: "For H₂ I use grid level … because …".
+
+This is called a **convergence test**, and you did one before. In step 4 you changed the *basis set*. In DFT there are two things to test: **the basis set and the grid**.
+
+Make a save point: `git add .` and then `git commit -m "First DFT calculation"`.
+
+## Optional extra: put DFT into your own program
+
+::: {.callout-note collapse="true"}
+## Only if your my_hf.py works and you have an hour left
+
+Leave this out without regret. Nothing later depends on it.
+
+You can turn `my_hf.py` into a small DFT program by replacing one function. The simplest exchange functional has this potential, where $\rho_\uparrow$ is the density of *one* spin:
+
+$$v_\uparrow = -\left(\frac{6\,\rho_\uparrow}{\pi}\right)^{1/3}$$
+
+Make a copy first: `cp my_hf.py my_dft.py`. Then add:
+
+```python
+from pyscf import dft
+
+
+def lda_exchange(P, functions, weights):
+    """Exchange matrix and exchange energy for one spin."""
+    rho = np.einsum("gp,pq,gq->g", functions, P, functions)
+    v = -np.cbrt(6 * rho / np.pi)
+    V = functions.T @ ((weights * v)[:, None] * functions)
+    energy = 0.75 * (weights * v * rho).sum()
+    return V, energy
+```
+
+Before the loop, make the grid once:
+
+```python
+grids = dft.gen_grid.Grids(mol)
+grids.build()
+functions = mol.eval_gto("GTOval", grids.coords)
+```
+
+Two changes are left for you:
+
+1. In the Fock matrix, $-K$ becomes $+V$. The minus sign is already inside $v$.
+2. The energy is $2\,\mathrm{tr}(Ph) + 2\,\mathrm{tr}(PJ) + 2E_\mathrm{x} + E_\mathrm{nuc}$. Here $J$ is `coulomb(eri, P)` for one spin, $E_\mathrm{x}$ is the energy from the function above, and $\mathrm{tr}(PJ)$ is `(P * J).sum()`.
+
+**How to know it is right:** compare with `dft.RKS(mol, xc="lda,").kernel()`. The comma with nothing after it means "exchange only". For $R = 1.4\,a_0$ and `cc-pvdz` both give $-1.03729\,E_\mathrm{h}$.
+:::
+
+## For the weekly meeting
+
+Bring your density figure, the energy table and the grid table.
+
+1. What is the electron density? Why is it simpler than the wavefunction?
+2. Put your Hartree–Fock loop next to the Kohn–Sham loop. What is the same, and what is different?
+3. "DFT is exact." "DFT is approximate." Who is right?
+4. What is a grid, and how do you know that yours is good enough?
+
+Next: [what is inside a functional](step-15-functionals.qmd).

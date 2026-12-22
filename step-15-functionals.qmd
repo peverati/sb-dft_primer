@@ -1,0 +1,239 @@
+---
+title: "Step 15: What is inside a functional?"
+---
+
+*Last updated: 2026-12-21 21:09*
+
+**You are here:** weeks 12–14, second of three steps. The question of the semester is [why H₂ breaks symmetry in Hartree–Fock, and whether DFT does the same](index.qmd#the-question-of-the-semester). There is not one DFT, there are many. Today you choose four, and you find a mistake that has followed DFT from the beginning.
+
+**Time:** about 6 hours, one week. **At the end you have:** a table of four functionals, and a figure that shows what goes wrong with only *one* electron.
+
+## Why it matters
+
+Hundreds of functionals exist, and their names look like passwords. Nobody knows them all. But most of them are made from a few ingredients. If you know the ingredients, you can make a sensible prediction before you calculate. You will need that next week.
+
+*Reminder: no AI in this part. An AI would give you the names in a second, and you would have forgotten them in an hour.*
+
+## Part A: three recipes (45 minutes)
+
+Every functional answers the same question: how much exchange-correlation energy belongs to this point in space? The recipes differ in what they are allowed to look at.
+
+![Each recipe keeps the ingredients of the one before and adds one more.](images/step-15-ingredients.svg){fig-alt="Three steps of a staircase. LDA uses the density at the point. GGA adds how fast the density changes. A hybrid adds a part of the exact exchange from Hartree-Fock." width="90%"}
+
+- **LDA**, the *local density approximation*. It looks only at the density at the point itself. The recipe comes from a simple model, a gas of electrons with the same density everywhere.
+- **GGA**, the *generalised gradient approximation*. It also looks at how fast the density changes there. A molecule is not a uniform gas, so this helps.
+- **Hybrid.** It replaces a part of the approximate exchange by the exchange of Hartree–Fock, the $K$ of your own program. In this field it is called **exact exchange**.
+
+Our four choices, from now until the end of the semester:
+
+| We say | Recipe | Exact exchange | PySCF keyword |
+|:--|:--|:--|:--|
+| LDA | LDA | 0 % | `svwn` |
+| PBE | GGA | 0 % | `pbe` |
+| PBE0 | hybrid | 25 % | `pbe0` |
+| HF | – | 100 % | `hf` |
+
+The names are less mysterious than they look:
+
+- `svwn`: S for Slater (exchange), then Vosko, Wilk and Nusair (correlation).
+- `pbe`: Perdew, Burke and Ernzerhof.
+- `pbe0`: PBE with a quarter of its exchange replaced by exact exchange.
+- `hf`: Hartree–Fock, so only exchange and no correlation.
+
+HF is not a density functional in the usual sense. It is our **reference**, because you know it so well.
+
+### A keyword is not a definition
+
+Two programs can use the same word for different things. And one word can hide a surprise. Try it, for H₂ at $R = 1.4\,a_0$ with the basis set `cc-pvtz`:
+
+```python
+for name in ["lda", "svwn", "lda,vwn"]:
+    ks = dft.RKS(make_molecule(1.4, "cc-pvtz"), xc=name)
+    print(name, ks.kernel())
+```
+
+Which two agree? What could be missing in the third one? Write down your guess before you open the box.
+
+::: {.callout-note collapse="true"}
+## What is the difference?
+A functional has two parts, **exchange** and **correlation**. In PySCF a comma separates them: `"lda,vwn"` means LDA exchange and VWN correlation. The keyword `svwn` is a short name for exactly that.
+
+But `lda` alone means *only the exchange part*. PySCF does not warn you. The energy is too high by almost $0.1\,E_\mathrm{h}$, about 60 kcal/mol.
+
+There is one more trap. Vosko, Wilk and Nusair published more than one version of their correlation formula. PySCF's `svwn` uses the version that is often called VWN5. Some other programs use another version under the same name.
+
+So in a report, always write what you used, with the program and its version: "LDA (Slater exchange and VWN5 correlation, keyword `svwn` in PySCF 2.15.0)".
+:::
+
+## Part B: which one is best near the bond? (1¼ hours)
+
+First, a normal situation: H₂ close to its natural bond length. Use `dft.RKS`, the basis set `cc-pvtz`, and distances from 1.2 to 1.7 bohr in steps of 0.05.
+
+Make a file `functionals.py`. You need a loop inside a loop:
+
+```{.python filename="functionals.py"}
+functionals = {"HF": "hf", "LDA": "svwn", "PBE": "pbe", "PBE0": "pbe0"}
+distances = np.arange(1.2, 1.71, 0.05)
+
+for label, xc in functionals.items():
+    energies = []
+    for R in distances:
+        # your turn: one RKS calculation, and keep the energy
+        pass
+    # your turn: plot this curve with its label
+```
+
+Write the imports yourself, and add the FCI curve at the end. Then fill in:
+
+| | Lowest energy, $E/E_\mathrm{h}$ | at $R/a_0$ | Energy minus FCI, in $E_\mathrm{h}$ |
+|:--|:--|:--|:--|
+| HF | | | |
+| LDA | | | |
+| PBE | | | |
+| PBE0 | | | |
+| FCI | | | 0 |
+
+**How to know it is right:** all five curves have their lowest point between 1.35 and 1.45. The `hf` row is the same as RHF.
+
+Now write two sentences. Which functional gives the best energy? Which gives the best bond length? Is that the order you expected from the staircase?
+
+::: {.callout-tip collapse="true"}
+## Hint: finding the lowest point
+`energies.index(min(energies))` gives the position of the smallest number in a list. Use the same position in `distances`. With steps of 0.05 you know the bond length only to about 0.05. Say so in your table.
+:::
+
+## Part C: one electron, and a surprise (2 hours)
+
+Now a test that sounds too easy. Take a system with only **one** electron.
+
+One electron has no other electron to repel. So the electron repulsion must be exactly zero. But look at the energy terms of step 14. The term $J$ is the repulsion between the *whole density* and itself. With one electron, this electron repels its own density. That is nonsense, and it is called **self-interaction**.
+
+In Hartree–Fock the nonsense disappears. For one electron, $J$ and $K$ are exactly equal, and $J - K = 0$. So **for one electron, Hartree–Fock is exact** (in the basis set you use).
+
+In DFT, $J$ is the same, but $K$ is replaced by an approximation. It cancels $J$ only *almost*. What is left over is the **self-interaction error**.
+
+### Test 1: the hydrogen atom
+
+```{.python filename="one_electron.py"}
+from pyscf import dft, gto
+
+
+def one_electron(atom, charge, xc):
+    """Energy of a system with one electron."""
+    mol = gto.M(
+        atom=atom, unit="Bohr", basis="cc-pvtz", charge=charge, spin=1, verbose=0
+    )
+    mf = dft.UKS(mol, xc=xc)
+    energy = mf.kernel()
+    if not mf.converged:
+        print("not converged:", atom, xc)
+    return energy
+
+
+print(one_electron("H 0 0 0", 0, "hf"))
+```
+
+`spin=1` tells PySCF that there is one more spin-up electron than spin-down. We must use `UKS`, because a single electron cannot share its orbital.
+
+Calculate the energy of the H atom with all four functionals. The exact answer is $-0.5\,E_\mathrm{h}$.
+
+**How to know it is right:** `hf` gives $-0.4998\,E_\mathrm{h}$. The small difference from $-0.5$ comes from the basis set.
+
+Which functional has the largest error? Which one looks almost perfect? Is any of them *below* the exact energy?
+
+### Test 2: H₂⁺, one electron and two protons
+
+Take H₂ and remove one electron. The one that is left holds both protons together. The function above can do this too, with `charge=1`:
+
+```python
+one_electron("H 0 0 0; H 0 0 2.0", 1, "hf")
+```
+
+**Think first.** Pull the two protons far apart. The one electron can sit on one of them, and then you have a hydrogen atom and a bare proton. What must the energy be at very long distance? Write it down.
+
+Then calculate the four curves from 1.0 to 6.0 bohr in steps of 0.5, and plot them in one figure. The curve `hf` is the exact one here.
+
+**How to know it is right:** the HF curve has its lowest point at 2 bohr, and it rises towards the number that you wrote down. All calculations converge. Do not go beyond 6 bohr: there the loop becomes difficult for some functionals.
+
+Now look at the right-hand side. **Take ten minutes, and describe what you see before you read on.**
+
+::: {.callout-note collapse="true"}
+## What is going on at long distance?
+At 2 bohr the approximate functionals look quite good. At 6 bohr they are much too low, and their curves do not rise as they should.
+
+The electron is spread over both protons, half on each side. In exact quantum mechanics this costs nothing extra: half and half has the same energy as "all on one side". An approximate functional sees it differently. A spread-out density repels itself less. The approximate exchange does not cancel this correctly for half an electron here and half an electron there. So the functional *thinks* that spreading out is an advantage.
+
+This is why people also call it the **delocalisation error**: approximate functionals like to spread an electron over too much space.
+
+And notice this. PBE passed test 1 almost perfectly, and it fails test 2 badly. One good number does not make a good method.
+:::
+
+::: {.callout-tip collapse="true"}
+## If something goes wrong
+- **"Electron number … and spin … are not consistent":** H needs charge 0, and H₂⁺ needs charge 1. Both need `spin=1`.
+- **The HF curve ends near −1:** you calculated H₂, not H₂⁺. Where is the charge?
+- **The curve is flat or has steps:** is `R` inside the text, as in `f"H 0 0 0; H 0 0 {R}"`?
+:::
+
+## Part D: turn the knob (1¼ hours)
+
+PBE has 0 % exact exchange and PBE0 has 25 %. Why not 40 %? You can build your own functional. PySCF reads a recipe like this:
+
+```python
+a = 0.25
+xc = f"{a}*HF + {1 - a}*PBE, PBE"
+```
+
+Read it from left to right: the part $a$ of the exchange comes from Hartree–Fock, the rest, $1 - a$, comes from PBE, and after the comma comes the PBE correlation, all of it.
+
+1. Check that $a = 0.25$ gives the same energy as the keyword `pbe0`, and that $a = 0$ gives `pbe`. Use H₂⁺ at 6 bohr.
+2. Now use $a = 0, 0.25, 0.5, 0.75, 1$. Calculate the error of H₂⁺ at 6 bohr: your energy minus the HF energy, which is exact here.
+3. Plot the error against $a$, with these labels:
+
+   ```python
+   plt.xlabel(r"$a$")
+   plt.ylabel(r"$(E - E_\mathrm{exact})/E_\mathrm{h}$")
+   ```
+
+**How to know it is right:** the two checks in point 1 agree to at least six decimals. The five points of the plot lie almost on a straight line.
+
+What does the exact exchange do to the error? And look at $a = 1$. The exchange is now completely exact, but the error is not quite zero. Which ingredient is still approximate?
+
+So is more always better? Repeat point 2 for normal H₂ at 1.4 bohr, with `RKS`, and compare with FCI. What do you see?
+
+## Part E: your own summary (45 minutes)
+
+Copy this table into `notes.md` and fill it in with your own words and numbers. You will need it next week.
+
+| | Ingredients | Error for H₂ at 1.4 bohr | Error for H₂⁺ at 6 bohr |
+|:--|:--|:--|:--|
+| LDA | | | |
+| PBE | | | |
+| PBE0 | | | |
+| HF | | | |
+
+Below it, write three sentences that begin with "Exact exchange…".
+
+Make a save point: `git add .` and then `git commit -m "Four functionals and one electron"`.
+
+::: {.callout-note collapse="true"}
+## Where the functionals come from
+You do not have to read these papers. You will cite them in your report.
+
+- LDA correlation: S. H. Vosko, L. Wilk and M. Nusair, *Canadian Journal of Physics* **58**, 1200–1211 (1980), [doi.org/10.1139/p80-159](https://doi.org/10.1139/p80-159)
+- PBE: J. P. Perdew, K. Burke and M. Ernzerhof, *Physical Review Letters* **77**, 3865–3868 (1996), [doi.org/10.1103/PhysRevLett.77.3865](https://doi.org/10.1103/PhysRevLett.77.3865)
+- PBE0: C. Adamo and V. Barone, *The Journal of Chemical Physics* **110**, 6158–6170 (1999), [doi.org/10.1063/1.478522](https://doi.org/10.1063/1.478522)
+:::
+
+## For the weekly meeting
+
+Bring the H₂⁺ figure, the plot against $a$, and your summary table.
+
+1. What does each step of the staircase add?
+2. Explain self-interaction to a friend who knows Hartree–Fock but not DFT. Why is one electron the best test?
+3. PBE is almost perfect for the H atom and bad for stretched H₂⁺. What do you learn from that about testing a method?
+4. What does more exact exchange make better? Is more always better? Use your numbers.
+
+Do **not** calculate stretched H₂ with an unrestricted functional yet. Next week you will first make a prediction, and it is only a prediction if you have not looked.
+
+Next: [does DFT break the symmetry?](step-16-does-dft-break.qmd)
