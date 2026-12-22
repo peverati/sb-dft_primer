@@ -1,0 +1,51 @@
+---
+title: "Semester roadmap"
+---
+
+*Last updated: 2026-12-21 19:15*
+
+This is the whole spring on one page: about 15 weeks, at about 6 hours a week. You do not need to understand every word below yet. Each new term will be explained when we get there.
+
+Everything leads to one question:
+
+> **Why does H₂ break symmetry in Hartree–Fock, and does DFT do the same?**
+
+## Weeks 1–2: See the puzzle
+
+You set up your Mac and stretch H₂ with **PySCF**, a free Python program for quantum chemistry. For now you use it as a black box: you press the button and look at what comes out.
+
+**At the end you can:** run a calculation, and plot the energy of H₂ against bond length for approximate and exact methods.
+
+## Weeks 3–6: Open the box
+
+You learn what Hartree–Fock (HF) does inside: orbitals, determinants, and the loop that improves the answer step by step until it stops changing. Then you write your own small HF program for H₂. The hardest numbers it needs are given to you. If your program is still stuck after two weeks, we go on with PySCF. That is part of the plan, not a failure.
+
+**At the end you can:** explain in plain words what HF does, and check your own program against PySCF.
+
+## Weeks 7–9: Break the symmetry
+
+You let HF treat the two electrons differently and watch what happens. You learn how to test whether an answer is stable. You also solve a tiny model of H₂, the **Hubbard dimer**, with pen and paper.
+
+**At the end you can:** find the point where the symmetry breaks, both on the computer and by hand.
+
+## Weeks 10–11: What is a phase transition?
+
+You step back and learn how physicists describe sudden changes, such as a magnet losing its magnetism when heated. The main tool is **Landau theory**, a simple way to describe such changes using the shape of an energy curve.
+
+**At the end you can:** say what a phase transition is, and compare it with what you saw in H₂.
+
+## Weeks 12–14: A first look at DFT
+
+You learn what a **functional** is: the ingredient of DFT that has to be approximated. Then you stretch H₂ again with three or four different functionals.
+
+**At the end you can:** show whether DFT breaks the symmetry too, and whether the choice of functional matters.
+
+## Week 15: Tell the story
+
+You give a short talk and write a four-page report.
+
+**At the end you can:** answer the question of the semester in your own words, with your own figures.
+
+---
+
+The weeks are a guide. If a block needs more time, we adjust.
